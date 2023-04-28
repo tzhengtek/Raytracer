@@ -1,0 +1,100 @@
+name: Raytracer
+
+on:
+  pull_request:
+    branches:
+      - main
+
+env:
+  EXECUTABLES: "panoramix"
+
+jobs:
+  check_repository_cleanliness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - name: check_repository
+        run: |
+          error=0
+          array=`find . -maxdepth 1 -name "*~"\
+                  -o -name "#*#"\
+                  -o -name "*.o"\
+                  -o -name "*.gcov"\
+                  -o -name "*.gcda"\
+                  -o -name "*.gcno"\
+                  -o -name "*.a"\
+                  -o -name "*.so"`
+
+          for i in ${array[@]};
+          do
+              echo "::error file=$i,title=Unwanted file detected,line=1:: $i"
+              let "error+=1";
+          done
+
+          if [ -d */tmp ]
+          array2=`find */tmp -not -name "tmp"`
+          then
+            for i in ${array2[@]};
+            do
+              echo "::error file=$i,title=Unwanted file detected,line=1:: $i"
+              let "error+=1";
+            done
+          fi
+
+          if [ -d ./tmp ]
+          array3=`find ./tmp -mindepth 1 -maxdepth 1`
+          then
+            for i in ${array3[@]};
+            do
+              echo "::error file=$i,title=Unwanted file detected,line=1:: $i"
+              let "error+=1";
+            done
+          fi
+
+          if ((error!=0))
+          then
+              exit 1
+          fi
+          exit 0
+
+  check_program_compilation:
+    needs: [check_repository_cleanliness]
+    runs-on: ubuntu-latest
+    container:
+      image: epitechcontent/epitest-docker:latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - name: make
+        timeout-minutes: 2
+        run: make
+      - name: make clean
+        run: make clean
+      - name: verify
+        run: |
+          #!/bin/bash
+          error=0
+          IFS=',' read -r -a list <<< "$EXECUTABLES"
+          for i in "${list[@]}"
+          do
+          if [ ! -x $i ] || [ ! -f $i ];
+          then
+            exit 1
+          fi
+          done
+          exit 0
+  run_tests:
+    needs: [check_program_compilation]
+    runs-on: ubuntu-latest
+    container:
+      image: epitechcontent/epitest-docker:latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - name: make tests_run
+        timeout-minutes: 2
+        run: make tests_run
