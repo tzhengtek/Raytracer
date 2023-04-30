@@ -6,7 +6,7 @@ on:
       - main
 
 env:
-  EXECUTABLES: "panoramix"
+  EXECUTABLES: "raytracer"
 
 jobs:
   check_repository_cleanliness:
@@ -86,15 +86,3 @@ jobs:
           fi
           done
           exit 0
-  run_tests:
-    needs: [check_program_compilation]
-    runs-on: ubuntu-latest
-    container:
-      image: epitechcontent/epitest-docker:latest
-    steps:
-      - uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
-      - name: make tests_run
-        timeout-minutes: 2
-        run: make tests_run
