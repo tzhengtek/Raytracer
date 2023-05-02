@@ -1,0 +1,10 @@
+//
+// EPITECH PROJECT, 2023
+// lib.rs
+// File description:
+// lib
+//
+
+pub mod math;
+pub mod formula;
+pub mod raytracer;
