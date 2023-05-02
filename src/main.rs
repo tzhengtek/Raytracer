@@ -9,7 +9,6 @@ pub mod Math;
 pub mod Raytracer;
 use crate::Math::Point3D;
 use crate::Math::Vector3D;
-use crate::Raytracer
 
 fn main() {
     let point = Point3D::new();
