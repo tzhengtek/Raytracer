@@ -7,44 +7,44 @@
 
 use std::ops;
 
-    #[derive(Copy, Clone, Default)]
-    pub struct Point3D {
-        pub x: f64,
-        pub y: f64,
-        pub z: f64,
+#[derive(Copy, Clone, Default)]
+pub struct Point3D {
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
+}
+
+#[derive(Copy, Clone, Default)]
+pub struct Vector3D {
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
+}
+
+impl Point3D {
+    pub fn new() -> Self {
+        Self {x: 0.0, y: 0.0, z: 0.0}
+    }
+    pub fn create_point(x: f64, y: f64, z: f64) -> Self {
+        Self { x: x, y: y, z:z }
+    }
+}
+
+impl Vector3D {
+    pub fn new() -> Self {
+        Self {x: 0.0, y: 0.0, z: 0.0}
+    }
+    pub fn create_vector(x: f64, y: f64, z: f64) -> Self {
+        Self { x: x, y: y, z:z }
+    }
+    pub fn length(self) -> f64 {
+        (self.x.powf(2.0) + self.y.powf(2.0) + self.z.powf(2.0)).sqrt()
+    }
+    pub fn dot(self, _rhs: Vector3D) -> f64 {
+        self.x * _rhs.x + self.y * _rhs.y  + self.z * _rhs.z
     }
 
-    impl Point3D {
-        pub fn new() -> Self {
-            Self {x: 0.0, y: 0.0, z: 0.0}
-        }
-        pub fn create_point(x: f64, y: f64, z: f64) -> Self {
-            Self { x: x, y: y, z:z }
-        }
-    }
-
-    #[derive(Copy, Clone, Default)]
-    pub struct Vector3D {
-        pub x: f64,
-        pub y: f64,
-        pub z: f64,
-    }
-
-    impl Vector3D {
-        pub fn new() -> Self {
-            Self {x: 0.0, y: 0.0, z: 0.0}
-        }
-        pub fn create_vector(x: f64, y: f64, z: f64) -> Self {
-            Self { x: x, y: y, z:z }
-        }
-        pub fn length(self) -> f64 {
-            (self.x.powf(2.0) + self.y.powf(2.0) + self.z.powf(2.0)).sqrt()
-        }
-        pub fn dot(self, _rhs: Vector3D) -> f64 {
-            self.x * _rhs.x + self.y * _rhs.y  + self.z * _rhs.z
-        }
-
-    }
+}
 
 impl ops::Add<Vector3D> for Vector3D {
     type Output = Vector3D;
