@@ -1,4 +1,4 @@
-name: Raytracer
+name: raytracer
 
 on:
   pull_request:
