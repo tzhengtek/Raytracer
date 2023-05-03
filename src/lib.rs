@@ -8,3 +8,4 @@
 pub mod math;
 pub mod formula;
 pub mod raytracer;
+pub mod render;
