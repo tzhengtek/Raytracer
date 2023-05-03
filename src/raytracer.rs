@@ -19,6 +19,18 @@ pub struct Sphere {
     pub radius: f64,
 }
 
+pub struct Rectangle3D {
+    pub origin: math::Point3D,
+    pub bottom_side: math::Vector3D,
+    pub left_side: math::Vector3D,
+}
+
+pub struct Camera {
+    pub origin: math::Point3D,
+    pub screen:Rectangle3D,
+}
+
+
 impl Ray {
     pub fn create_ray(origin: math::Point3D, direction: math::Vector3D) -> Self {
         Self { origin: origin, direction: direction }
@@ -38,5 +50,34 @@ impl Sphere {
         let _c = (_origin - _center).dot_product(_origin - _center) - self.radius.powf(2.0);
         let discriminant = formula::quadratic_solve(_a, _b, _c);
         if discriminant > 0.0 { true } else { false }
+    }
+}
+
+impl Rectangle3D {
+    pub fn create_rectangle(origin: math::Point3D, bottom_side: math::Vector3D, left_side:math::Vector3D) -> Self {
+        Self { origin: origin, bottom_side: bottom_side, left_side: left_side}
+    }
+    pub fn point_at(self, mut u: f64, mut v: f64) -> math::Point3D {
+        u = u.clamp(0.0, 1.0);
+        v = v.clamp(0.0, 1.0);
+        math::Point3D {
+            x: self.origin.x + (self.bottom_side.x + self.left_side.x) * u,
+            y: self.origin.y + (self.bottom_side.y + self.left_side.y) * v,
+            z: self.origin.z
+        }
+    }
+}
+
+impl Camera {
+    pub fn ray(self, mut u: f64, mut v: f64) -> Ray {
+        u = u.clamp(0.0, 1.0);
+        v = v.clamp(0.0, 1.0);
+        let pos = self.screen.point_at(u, v);
+        let vec: math::Vector3D = math::Vector3D {
+            x: pos.x - self.origin.x,
+            y: pos.y - self.origin.y,
+            z: pos.z - self.origin.z
+        };
+        Ray::create_ray(self.origin, vec)
     }
 }
