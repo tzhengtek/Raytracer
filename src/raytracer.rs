@@ -20,9 +20,6 @@ pub struct Sphere {
 }
 
 impl Ray {
-    pub fn new() -> Self {
-        Default::default()
-    }
     pub fn create_ray(origin: math::Point3D, direction: math::Vector3D) -> Self {
         Self { origin: origin, direction: direction }
     }
@@ -40,7 +37,6 @@ impl Sphere {
         let _b = 2.0 * (_ray.direction.dot_product(_origin - _center));
         let _c = (_origin - _center).dot_product(_origin - _center) - self.radius.powf(2.0);
         let discriminant = formula::quadratic_solve(_a, _b, _c);
-        println!("{}", discriminant);
-        return true;
+        if discriminant > 0.0 { true } else { false }
     }
 }

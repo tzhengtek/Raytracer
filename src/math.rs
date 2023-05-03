@@ -15,9 +15,6 @@ pub struct Point3D {
 }
 
 impl Point3D {
-    pub fn new() -> Self {
-        Self {x: 0.0, y: 0.0, z: 0.0}
-    }
     pub fn create_point(x: f64, y: f64, z: f64) -> Self {
         Self { x: x, y: y, z:z }
     }
@@ -31,9 +28,6 @@ pub struct Vector3D {
 }
 
 impl Vector3D {
-    pub fn new() -> Self {
-        Self {x: 0.0, y: 0.0, z: 0.0}
-    }
     pub fn create_vector(x: f64, y: f64, z: f64) -> Self {
         Self { x: x, y: y, z:z }
     }
@@ -43,9 +37,12 @@ impl Vector3D {
     pub fn dot_product(self, _rhs: Vector3D) -> f64 {
         self.x * _rhs.x + self.y * _rhs.y  + self.z * _rhs.z
     }
-    // pub fn cross_product(self, _rhs: Vector3D) -> f64 {
-        // self.x * _rhs.x + self.y * _rhs.y  + self.z * _rhs.z
-    // }
+    pub fn cross_product(self, _rhs: Vector3D) -> Vector3D {
+        Vector3D    {   x: self.y * _rhs.z - self.z * _rhs.y,
+                        y: self.z * _rhs.x - self.x * _rhs.z,
+                        z: self.x * _rhs.y - self.y * _rhs.x,
+                    }
+    }
 }
 
 impl ops::Add<Vector3D> for Vector3D {
