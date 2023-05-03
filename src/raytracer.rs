@@ -14,17 +14,20 @@ pub struct Ray {
     pub direction: math::Vector3D
 }
 
+#[derive(Copy, Clone, Default)]
 pub struct Sphere {
     pub center: math::Point3D,
     pub radius: f64,
 }
 
+#[derive(Copy, Clone, Default)]
 pub struct Rectangle3D {
     pub origin: math::Point3D,
     pub bottom_side: math::Vector3D,
     pub left_side: math::Vector3D,
 }
 
+#[derive(Copy, Clone, Default)]
 pub struct Camera {
     pub origin: math::Point3D,
     pub screen:Rectangle3D,
@@ -49,7 +52,7 @@ impl Sphere {
         let _b = 2.0 * (_ray.direction.dot_product(_origin - _center));
         let _c = (_origin - _center).dot_product(_origin - _center) - self.radius.powf(2.0);
         let discriminant = formula::quadratic_solve(_a, _b, _c);
-        if discriminant > 0.0 { true } else { false }
+        if discriminant >= 0.0 { true } else { false }
     }
 }
 
@@ -60,11 +63,7 @@ impl Rectangle3D {
     pub fn point_at(self, mut u: f64, mut v: f64) -> math::Point3D {
         u = u.clamp(0.0, 1.0);
         v = v.clamp(0.0, 1.0);
-        math::Point3D {
-            x: self.origin.x + (self.bottom_side.x + self.left_side.x) * u,
-            y: self.origin.y + (self.bottom_side.y + self.left_side.y) * v,
-            z: self.origin.z
-        }
+        self.origin + self.bottom_side * u + self.left_side * v
     }
 }
 
