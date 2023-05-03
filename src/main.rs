@@ -5,10 +5,10 @@
 // main
 //
 
-pub mod Math;
-pub mod Raytracer;
-use crate::Math::Point3D;
-use crate::Math::Vector3D;
+pub mod math;
+pub mod raytracer;
+use crate::math::Point3D;
+use crate::math::Vector3D;
 
 fn main() {
     let point = Point3D::new();
