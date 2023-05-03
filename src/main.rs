@@ -5,13 +5,12 @@
 // main
 //
 
-pub mod math;
-pub mod raytracer;
-use crate::math::Point3D;
-use crate::math::Vector3D;
+use raytracer::math::Point3D;
+use raytracer::math::Vector3D;
 
 fn main() {
-    let point = Point3D::new();
+    let point = Point3D::default();
+
     let point2 = Point3D::create_point(20.0, 43.0, 43.0);
     let mut _vector = Vector3D::create_vector(20.0, 43.0, 43.0);
     let mut _vector2 = Vector3D::create_vector(20.0, 43.0, 43.0);

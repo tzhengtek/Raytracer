@@ -14,6 +14,12 @@ pub struct Point3D {
     pub z: f64,
 }
 
+impl Point3D {
+    pub fn create_point(x: f64, y: f64, z: f64) -> Self {
+        Self { x: x, y: y, z:z }
+    }
+}
+
 #[derive(Copy, Clone, Default)]
 pub struct Vector3D {
     pub x: f64,
@@ -21,29 +27,22 @@ pub struct Vector3D {
     pub z: f64,
 }
 
-impl Point3D {
-    pub fn new() -> Self {
-        Self {x: 0.0, y: 0.0, z: 0.0}
-    }
-    pub fn create_point(x: f64, y: f64, z: f64) -> Self {
-        Self { x: x, y: y, z:z }
-    }
-}
-
 impl Vector3D {
-    pub fn new() -> Self {
-        Self {x: 0.0, y: 0.0, z: 0.0}
-    }
     pub fn create_vector(x: f64, y: f64, z: f64) -> Self {
         Self { x: x, y: y, z:z }
     }
     pub fn length(self) -> f64 {
         (self.x.powf(2.0) + self.y.powf(2.0) + self.z.powf(2.0)).sqrt()
     }
-    pub fn dot(self, _rhs: Vector3D) -> f64 {
+    pub fn dot_product(self, _rhs: Vector3D) -> f64 {
         self.x * _rhs.x + self.y * _rhs.y  + self.z * _rhs.z
     }
-
+    pub fn cross_product(self, _rhs: Vector3D) -> Vector3D {
+        Vector3D    {   x: self.y * _rhs.z - self.z * _rhs.y,
+                        y: self.z * _rhs.x - self.x * _rhs.z,
+                        z: self.x * _rhs.y - self.y * _rhs.x,
+                    }
+    }
 }
 
 impl ops::Add<Vector3D> for Vector3D {
@@ -62,22 +61,6 @@ impl ops::Sub<Vector3D> for Vector3D {
     }
 }
 
-impl ops::Mul<Vector3D> for Vector3D {
-    type Output = Vector3D;
-
-    fn mul(self, _rhs: Vector3D) -> Vector3D {
-        Self {x: self.x * _rhs.x, y: self.y * _rhs.y, z: self.z * _rhs.z}
-    }
-}
-
-impl ops::Div<Vector3D> for Vector3D {
-    type Output = Vector3D;
-
-    fn div(self, _rhs: Vector3D) -> Vector3D {
-        Self {x: self.x / _rhs.x, y: self.y / _rhs.y, z: self.z / _rhs.z}
-    }
-}
-
 impl ops::Mul<f64> for Vector3D {
     type Output = Vector3D;
 
@@ -91,6 +74,22 @@ impl ops::Div<f64> for Vector3D {
 
     fn div(self, _rhs: f64) -> Vector3D {
         Self {x: self.x / _rhs, y: self.y / _rhs, z: self.z / _rhs}
+    }
+}
+
+impl ops::Mul<Vector3D> for f64 {
+    type Output = Vector3D;
+
+    fn mul(self, _rhs: Vector3D) -> Vector3D {
+        Vector3D {x: self * _rhs.x, y: self * _rhs.y, z: self * _rhs.z}
+    }
+}
+
+impl ops::Div<Vector3D> for f64 {
+    type Output = Vector3D;
+
+    fn div(self, _rhs: Vector3D) -> Vector3D {
+        Vector3D {x: self / _rhs.x, y: self / _rhs.y, z: self / _rhs.z}
     }
 }
 
@@ -114,26 +113,6 @@ impl ops::SubAssign<Vector3D> for Vector3D {
     }
 }
 
-impl ops::MulAssign<Vector3D> for Vector3D {
-    fn mul_assign(&mut self, _rhs: Vector3D) {
-        *self = Self {
-            x: self.x * _rhs.x,
-            y: self.y * _rhs.y,
-            z: self.z * _rhs.z,
-        };
-    }
-}
-
-impl ops::DivAssign<Vector3D> for Vector3D {
-    fn div_assign(&mut self, _rhs: Vector3D) {
-        *self = Self {
-            x: self.x / _rhs.x,
-            y: self.y / _rhs.y,
-            z: self.z / _rhs.z,
-        };
-    }
-}
-
 impl ops::MulAssign<f64> for Vector3D {
     fn mul_assign(&mut self, _rhs: f64) {
         *self = Self {
@@ -151,5 +130,48 @@ impl ops::DivAssign<f64> for Vector3D {
             y: self.y / _rhs,
             z: self.z / _rhs,
         };
+    }
+}
+
+impl ops::Sub<Point3D> for Point3D {
+    type Output = Vector3D;
+
+    fn sub(self, _rhs: Point3D) -> Vector3D {
+        Vector3D    {   x: (self.x - _rhs.x).powf(2.0),
+                        y: (self.y - _rhs.y).powf(2.0),
+                        z: (self.z - _rhs.z).powf(2.0)
+                    }
+    }
+}
+
+impl ops::Add<Vector3D> for Point3D {
+    type Output = Point3D;
+
+    fn add(self, _rhs: Vector3D) -> Point3D {
+        Self {x: self.x + _rhs.x, y: self.y + _rhs.y, z: self.z + _rhs.z}
+    }
+}
+
+impl ops::Sub<Vector3D> for Point3D {
+    type Output = Point3D;
+
+    fn sub(self, _rhs: Vector3D) -> Point3D {
+        Self {x: self.x - _rhs.x, y: self.y - _rhs.y, z: self.z - _rhs.z}
+    }
+}
+
+impl ops::Add<Point3D> for Vector3D {
+    type Output = Point3D;
+
+    fn add(self, _rhs: Point3D) -> Point3D {
+        Point3D {x: self.x + _rhs.x, y: self.y + _rhs.y, z: self.z + _rhs.z}
+    }
+}
+
+impl ops::Sub<Point3D> for Vector3D {
+    type Output = Point3D;
+
+    fn sub(self, _rhs: Point3D) -> Point3D {
+        Point3D {x: self.x - _rhs.x, y: self.y - _rhs.y, z: self.z - _rhs.z}
     }
 }

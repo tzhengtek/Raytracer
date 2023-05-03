@@ -11,7 +11,7 @@ CP		=	cp
 
 all:
 	cargo build
-	$(CP) target/debug/$(NAME) .
+	cargo run
 
 clean:
 	cargo clean
