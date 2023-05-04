@@ -34,5 +34,4 @@ fn main() {
     println!("{}", point.z);
     println!("{}", point2.x);
     println!("Hello, world!");
-    configparser("./scene.json".to_string());
 }
