@@ -49,14 +49,20 @@ impl Sphere {
         Self { center: center, radius: radius }
     }
 
-    pub fn hits(self, _ray: Ray) -> bool {
+    pub fn hits(self, _ray: Ray) -> Option<math::Vector3D> {
         let _origin = math::Vector3D::create_vector(_ray.origin.x, _ray.origin.y, _ray.origin.z);
         let _center = math::Vector3D::create_vector(self.center.x, self.center.y, self.center.z);
         let _a = _ray.direction.dot_product(_ray.direction);
         let _b = 2.0 * (_ray.direction.dot_product(_origin - _center));
         let _c = (_origin - _center).dot_product(_origin - _center) - self.radius.powf(2.0);
-        let discriminant = formula::quadratic_solve(_a, _b, _c);
-        if discriminant >= 0.0 { true } else { false }
+        let result = formula::quadratic_solve(_a, _b, _c);
+        match result {
+            None => None,
+            Some(k) => Some(math::Vector3D::create_vector(
+                                _ray.origin.x + _ray.direction.x * k,
+                                _ray.origin.y + _ray.direction.y * k,
+                                _ray.origin.z + _ray.direction.z * k))
+        }
     }
 }
 
@@ -72,6 +78,27 @@ impl Rectangle3D {
 }
 
 impl Camera {
+    pub fn new() -> Self {
+        let origin = math::Point3D { x: 0.0, y: 0.0, z: 0.0 };
+        let screen = Rectangle3D {
+            origin: math::Point3D {
+                x: -0.96,
+                y: -0.54,
+                z: 1.0
+            },
+            bottom_side: math::Vector3D {
+                x: 1.92,
+                y: 0.0,
+                z: 0.0
+            },
+            left_side: math::Vector3D {
+                x: 0.0,
+                y: 1.08,
+                z: 0.0
+            }
+        };
+        Camera { origin: origin, screen: screen }
+    }
     pub fn ray(self, mut u: f64, mut v: f64) -> Ray {
         u = u.clamp(0.0, 1.0);
         v = v.clamp(0.0, 1.0);
