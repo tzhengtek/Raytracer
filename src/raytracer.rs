@@ -33,7 +33,6 @@ pub struct Camera {
     pub screen:Rectangle3D,
 }
 
-
 impl Ray {
     pub fn create_ray(origin: math::Point3D, direction: math::Vector3D) -> Self {
         Self { origin: origin, direction: direction }
@@ -51,8 +50,11 @@ impl Sphere {
         let _a = _ray.direction.dot_product(_ray.direction);
         let _b = 2.0 * (_ray.direction.dot_product(_origin - _center));
         let _c = (_origin - _center).dot_product(_origin - _center) - self.radius.powf(2.0);
-        let discriminant = formula::quadratic_solve(_a, _b, _c);
-        if discriminant > -1.0 { true } else { false }
+        let result = formula::quadratic_solve(_a, _b, _c);
+        match result {
+            None    => false,
+            _ => true,
+        }
     }
 }
 
