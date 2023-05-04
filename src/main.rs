@@ -7,6 +7,7 @@
 
 use raytracer::math::Point3D;
 use raytracer::math::Vector3D;
+use raytracer::parser::*;
 
 fn main() {
     let point = Point3D::default();
@@ -33,4 +34,5 @@ fn main() {
     println!("{}", point.z);
     println!("{}", point2.x);
     println!("Hello, world!");
+    configparser("./scene.json".to_string());
 }
