@@ -17,8 +17,8 @@ pub fn init_pixels(width: i16, height: i16) -> Vec<Vec<Pixel>> {
     vec![std::iter::repeat(Pixel { r: 0, g: 0, b:0 }).take(width as usize).collect(); height as usize]
 }
 
-pub fn calculate_raytracer(cam: Camera, s: Sphere, mut pixels: Vec<Vec<Pixel>>) {
-}
+// pub fn calculate_raytracer(cam: Camera, s: Sphere, mut pixels: Vec<Vec<Pixel>>) {
+// }
 
 fn main() {
     let cam = Camera::new();
