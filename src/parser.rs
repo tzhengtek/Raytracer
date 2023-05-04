@@ -10,66 +10,66 @@ use std::fs;
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Scene {
-    camera: Camera,
-    primitives: Primitive,
-    lights: Ligths,
+    pub camera: Camera,
+    pub primitives: Primitive,
+    pub lights: Ligths,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-struct Ligths {
-    ambient: f32,
-    diffuse: f32,
-    points: Vec<Point>,
-    directional: bool,
+pub struct Ligths {
+    pub ambient: f32,
+    pub diffuse: f32,
+    pub points: Vec<Point>,
+    pub directional: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-struct Primitive {
-    spheres: Vec<Sphere>,
-    planes: Vec<Plane>,
+pub struct Primitive {
+    pub spheres: Vec<Sphere>,
+    pub planes: Vec<Plane>,
 }
 
 
 #[derive(Serialize, Deserialize, Debug)]
-struct Sphere {
-    position: Point,
-    r: f32,
-    color: Color,
+pub struct Sphere {
+    pub position: Point,
+    pub r: f32,
+    pub color: Color,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-struct Plane {
-    axis: String,
-    position: f32,
-    color: Color,
+pub struct Plane {
+    pub axis: String,
+    pub position: f32,
+    pub color: Color,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-struct Color {
-    r: u8,
-    g: u8,
-    b: u8,
+pub struct Color {
+    pub r: u8,
+    pub g: u8,
+    pub b: u8,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-struct Camera {
-    resolution: Resolution,
-    position: Point,
-    rotation: Point,
-    fov: f32
+pub struct Camera {
+    pub resolution: Resolution,
+    pub position: Point,
+    pub rotation: Point,
+    pub fov: f32
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-struct Resolution {
-    width: f32,
-    height: f32,
+pub struct Resolution {
+    pub width: f32,
+    pub height: f32,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-struct Point {
-    x: f32,
-    y: f32,
-    z: f32,
+pub struct Point {
+    pub x: f32,
+    pub y: f32,
+    pub z: f32,
 }
 
 pub fn configparser(input: String) -> Scene {
