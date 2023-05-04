@@ -8,17 +8,29 @@
 use std::fs::File;
 use std::io::Write;
 use crate::raytracer::Pixel;
+use std::sync::MutexGuard;
 
-pub fn print_pixel(pixel: Pixel) {
-    println!("{} {} {}", pixel.r, pixel.g, pixel.b);
+pub fn print_pixels(pixels: MutexGuard<Vec<Vec<Pixel>>>) {
+    let lock = std::io::stdout().lock();
+    let mut w = std::io::BufWriter::new(lock);
+    for y in 0..pixels.len() {
+        for x in 0..pixels[y].len() {
+            let p = pixels[y][x];
+            let result = writeln!(w, "{} {} {}", p.r, p.g, p.b);
+            match result {
+                Ok(()) => (),
+                Err(_e) => panic!("Unable to write in stdout"),
+            }
+        }
+    }
 }
 
 pub fn print_ppm_header(width:i16, height:i16) {
     println!("P3\n{} {}\n255", width, height);
 }
 
-pub fn write_pixel(mut file: &File, r:u8, g:u8, b:u8) {
-    let result = writeln!(file, "{} {} {}", r, g, b);
+pub fn write_pixel(mut file: &File, pixel: Pixel) {
+    let result = writeln!(file, "{} {} {}", pixel.r, pixel.g, pixel.b);
     match result {
         Ok(()) => return (),
         Err(_e) => panic!("Unbale to right pixel in file"),
@@ -34,7 +46,7 @@ pub fn write_ppm_header(mut file:File, width:i16, height:i16) -> File {
 }
 
 pub fn create_ppm(width:i16, height:i16) -> File {
-    let result = File::create("render.ppm");
+    let result = File::create("test6.ppm");
     match result {
         Ok(file) => return write_ppm_header(file, width, height),
         Err(_e) => panic!("Unable to create ppm image"),
