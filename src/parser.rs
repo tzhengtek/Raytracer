@@ -7,8 +7,6 @@
 
 use serde::{Deserialize, Serialize};
 use std::fs;
-// use std::io::Read;
-// use std::path::Path;
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Scene {
