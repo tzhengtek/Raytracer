@@ -68,6 +68,27 @@ impl Rectangle3D {
 }
 
 impl Camera {
+    pub fn new() -> Self {
+        let origin = math::Point3D { x: 0.0, y: 0.0, z: 0.0 };
+        let screen = Rectangle3D {
+            origin: math::Point3D {
+                x: -0.96,
+                y: -0.54,
+                z: 1.0
+            },
+            bottom_side: math::Vector3D {
+                x: 1.92,
+                y: 0.0,
+                z: 0.0
+            },
+            left_side: math::Vector3D {
+                x: 0.0,
+                y: 1.08,
+                z: 0.0
+            }
+        };
+        Camera { origin: origin, screen: screen }
+    }
     pub fn ray(self, mut u: f64, mut v: f64) -> Ray {
         u = u.clamp(0.0, 1.0);
         v = v.clamp(0.0, 1.0);
