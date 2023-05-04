@@ -7,9 +7,10 @@
 
 use std::fs::File;
 use std::io::Write;
+use crate::raytracer::Pixel;
 
-pub fn print_pixel(r:u8, g:u8, b:u8) {
-    println!("{} {} {}", r, g, b);
+pub fn print_pixel(pixel: Pixel) {
+    println!("{} {} {}", pixel.r, pixel.g, pixel.b);
 }
 
 pub fn print_ppm_header(width:i16, height:i16) {

@@ -33,6 +33,13 @@ pub struct Camera {
     pub screen:Rectangle3D,
 }
 
+#[derive(Copy, Clone, Default)]
+pub struct Pixel {
+    pub r: u8,
+    pub g: u8,
+    pub b: u8
+}
+
 
 impl Ray {
     pub fn create_ray(origin: math::Point3D, direction: math::Vector3D) -> Self {
