@@ -7,7 +7,8 @@
 
 use raytracer::raytracer::*;
 use raytracer::math::Point3D;
-// use raytracer::math::Vector3D;
+use raytracer::math::Vector3D;
+use raytracer::parser::*;
 use raytracer::render::*;
 
 fn main() {
