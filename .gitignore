@@ -2,3 +2,4 @@ raytracer
 target/
 render.ppm
 .vscode
+test*

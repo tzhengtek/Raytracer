@@ -24,7 +24,7 @@ pub fn write_pixel(mut file: &File, r:u8, g:u8, b:u8) {
     }
 }
 
-fn write_ppm_header(mut file:File, width:i16, height:i16) -> File {
+pub fn write_ppm_header(mut file:File, width:i16, height:i16) -> File {
     let result = writeln!(file, "P3\n{} {}\n255", width, height);
     match result {
         Ok(()) => return file,
