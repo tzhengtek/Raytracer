@@ -75,6 +75,5 @@ struct Point {
 pub fn configparser(input: String) -> Scene {
     let file = fs::read_to_string(input).expect("Couldn't read file");
     let scene: Scene = serde_json::from_str(&file.to_string()).unwrap();
-    println!("{:?}", scene);
     return scene;
 }
