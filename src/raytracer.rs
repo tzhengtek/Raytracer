@@ -33,7 +33,7 @@ pub struct Camera {
     pub screen:Rectangle3D,
 }
 
-pub struct PointLight {
+pub struct AmbiantLight {
     pub position:math::Point3D,
 }
 
@@ -49,7 +49,7 @@ impl Sphere {
         Self { center: center, radius: radius }
     }
 
-    pub fn hits(self, _ray: Ray) -> Option<math::Vector3D> {
+    pub fn hits(self, _ray: Ray) -> Option<math::Point3D> {
         let _origin = math::Vector3D::create_vector(_ray.origin.x, _ray.origin.y, _ray.origin.z);
         let _center = math::Vector3D::create_vector(self.center.x, self.center.y, self.center.z);
         let _a = _ray.direction.dot_product(_ray.direction);
@@ -58,11 +58,18 @@ impl Sphere {
         let result = formula::quadratic_solve(_a, _b, _c);
         match result {
             None => None,
-            Some(k) => Some(math::Vector3D::create_vector(
+            Some(k) => Some(math::Point3D::create_point(
                                 _ray.origin.x + _ray.direction.x * k,
                                 _ray.origin.y + _ray.direction.y * k,
                                 _ray.origin.z + _ray.direction.z * k))
         }
+    }
+
+    pub fn get_normal(self, hitpoint:math::Point3D) -> math::Vector3D {
+        return math::Vector3D::create_vector(
+            hitpoint.x - self.center.x,
+            hitpoint.y - self.center.y,
+            hitpoint.z - self.center.z);
     }
 }
 
@@ -112,8 +119,8 @@ impl Camera {
     }
 }
 
-impl PointLight {
-    pub fn create_point_light(origin: math::Point3D) -> Self {
+impl AmbiantLight {
+    pub fn create_ambiant_light(origin: math::Point3D) -> Self {
         Self { position: origin }
     }
 }
