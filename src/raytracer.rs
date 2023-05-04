@@ -33,6 +33,10 @@ pub struct Camera {
     pub screen:Rectangle3D,
 }
 
+pub struct PointLight {
+    pub position:math::Point3D,
+}
+
 
 impl Ray {
     pub fn create_ray(origin: math::Point3D, direction: math::Vector3D) -> Self {
@@ -78,5 +82,11 @@ impl Camera {
             z: pos.z - self.origin.z
         };
         Ray::create_ray(self.origin, vec)
+    }
+}
+
+impl PointLight {
+    pub fn create_point_light(origin: math::Point3D) -> Self {
+        Self { position: origin }
     }
 }
