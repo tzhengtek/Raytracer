@@ -44,7 +44,7 @@ impl Sphere {
         Self { center: center, radius: radius }
     }
 
-    pub fn hits(self, _ray: Ray) -> bool {
+    pub fn hits(self, _ray: Ray) -> Option<math::Vector3D> {
         let _origin = math::Vector3D::create_vector(_ray.origin.x, _ray.origin.y, _ray.origin.z);
         let _center = math::Vector3D::create_vector(self.center.x, self.center.y, self.center.z);
         let _a = _ray.direction.dot_product(_ray.direction);
@@ -52,8 +52,11 @@ impl Sphere {
         let _c = (_origin - _center).dot_product(_origin - _center) - self.radius.powf(2.0);
         let result = formula::quadratic_solve(_a, _b, _c);
         match result {
-            None    => false,
-            _ => true,
+            None => None,
+            Some(k) => Some(math::Vector3D::create_vector(
+                                _ray.origin.x + _ray.direction.x * k,
+                                _ray.origin.y + _ray.direction.y * k,
+                                _ray.origin.z + _ray.direction.z * k))
         }
     }
 }
