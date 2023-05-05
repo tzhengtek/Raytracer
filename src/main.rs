@@ -19,16 +19,24 @@ pub fn init_pixels(width: i16, height: i16) -> Vec<Vec<Pixel>> {
 }
 
 pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>) {
-    for x in 0..15360 {
-        let u:f64 = x as f64 / 15360.0;
-        let v: f64 = y as f64 / 8640.0;
+    let pixels = pixels_shared.lock().unwrap();
+    let height = pixels.len();
+    let width = pixels[y].len();
+    std::mem::drop(pixels);
+    for x in 0..width {
+        let u:f64 = x as f64 / width as f64;
+        let v: f64 = y as f64 / height as f64;
         let r = cam.ray(u, v);
-        if s.hits(r) {
-            let mut pixel = pixels_shared.lock().unwrap();
-            (*pixel)[y][x] = Pixel { r: 255, g: 0, b: 0 };
-        } else {
-            let mut pixel = pixels_shared.lock().unwrap();
-            (*pixel)[y][x] = Pixel { r: 255, g: 255, b: 255 };
+        let hit = s.hits(r);
+        match hit {
+            Some(_) => {
+                let mut pixel = pixels_shared.lock().unwrap();
+                (*pixel)[y][x] = Pixel { r: 255, g: 0, b: 0 };
+            },
+            None => {
+                let mut pixel = pixels_shared.lock().unwrap();
+                (*pixel)[y][x] = Pixel { r: 255, g: 255, b: 255 };
+            }
         }
     }
 }
@@ -36,7 +44,7 @@ pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<
 fn main() {
     let cam = Camera::new();
     let s = Sphere::create_sphere(Point3D{ x: 0.0, y: 0.0, z: 10.0}, 2.5);
-    let pixels = Arc::new(Mutex::new(init_pixels(15360, 8640)));
+    let pixels = Arc::new(Mutex::new(init_pixels(1920, 1080)));
     let mut handles = vec![];
     for y in 0..(*pixels).lock().unwrap().len() {
         let pixels_shared = Arc::clone(&pixels);
@@ -48,7 +56,7 @@ fn main() {
     for h in handles {
         h.join().unwrap();
     }
-    print_ppm_header(15360, 8640);
+    print_ppm_header(1920, 1080);
     print_pixels((*pixels).lock().unwrap());
     // (*pixels).lock().unwrap().iter().for_each(|line| line.iter().for_each(|p| print_pixel(lock, *p)));
     // let file = create_ppm(15360, 8640);
