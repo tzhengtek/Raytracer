@@ -17,29 +17,30 @@ pub fn init_pixels(width: i16, height: i16) -> Vec<Vec<Pixel>> {
     vec![std::iter::repeat(Pixel { r: 0, g: 0, b:0 }).take(width as usize).collect(); height as usize]
 }
 
-// pub fn calculate_raytracer(cam: Camera, s: Sphere, mut pixels: Vec<Vec<Pixel>>) {
-// }
+pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>) {
+    for x in 0..15360 {
+        let u:f64 = x as f64 / 15360.0;
+        let v: f64 = y as f64 / 8640.0;
+        let r = cam.ray(u, v);
+        if s.hits(r) {
+            let mut pixel = pixels_shared.lock().unwrap();
+            (*pixel)[y][x] = Pixel { r: 255, g: 0, b: 0 };
+        } else {
+            let mut pixel = pixels_shared.lock().unwrap();
+            (*pixel)[y][x] = Pixel { r: 255, g: 255, b: 255 };
+        }
+    }
+}
 
 fn main() {
     let cam = Camera::new();
     let s = Sphere::create_sphere(Point3D{ x: 0.0, y: 0.0, z: 10.0}, 2.5);
     let pixels = Arc::new(Mutex::new(init_pixels(15360, 8640)));
     let mut handles = vec![];
-    for y in 0..8640 {
+    for y in 0..(*pixels).lock().unwrap().len() {
         let pixels_shared = Arc::clone(&pixels);
         let handle = thread::spawn( move || {
-            for x in 0..15360 {
-                let u:f64 = x as f64 / 15360.0;
-                let v: f64 = y as f64 / 8640.0;
-                let r = cam.ray(u, v);
-                if s.hits(r) {
-                    let mut pixel = pixels_shared.lock().unwrap();
-                    (*pixel)[y][x] = Pixel { r: 255, g: 0, b: 0 };
-                } else {
-                    let mut pixel = pixels_shared.lock().unwrap();
-                    (*pixel)[y][x] = Pixel { r: 255, g: 255, b: 255 };
-                }
-            }
+            calculate_raytracer(y, cam, s, pixels_shared);
         });
         handles.push(handle);
     }
