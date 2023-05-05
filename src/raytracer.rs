@@ -58,10 +58,13 @@ impl Sphere {
         let result = formula::quadratic_solve(_a, _b, _c);
         match result {
             None => None,
-            Some(k) => Some(math::Point3D::create_point(
-                                _ray.origin.x + _ray.direction.x * k,
-                                _ray.origin.y + _ray.direction.y * k,
-                                _ray.origin.z + _ray.direction.z * k))
+            Some(k) => {
+                            // println!("K = {}", k);
+                            Some(math::Point3D::create_point(
+                                _ray.direction.x * k,
+                                _ray.direction.y * k,
+                                _ray.direction.z * k))
+                            },
         }
     }
 
