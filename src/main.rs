@@ -10,22 +10,47 @@ use raytracer::math::Point3D;
 use raytracer::math::Vector3D;
 use raytracer::parser::*;
 use raytracer::render::*;
+use std::thread;
+use std::sync::Arc;
+use std::sync::Mutex;
+
+pub fn init_pixels(width: i16, height: i16) -> Vec<Vec<Pixel>> {
+    vec![std::iter::repeat(Pixel { r: 0, g: 0, b:0 }).take(width as usize).collect(); height as usize]
+}
+
+pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>) {
+    for x in 0..15360 {
+        let u:f64 = x as f64 / 15360.0;
+        let v: f64 = y as f64 / 8640.0;
+        let r = cam.ray(u, v);
+        if s.hits(r) {
+            let mut pixel = pixels_shared.lock().unwrap();
+            (*pixel)[y][x] = Pixel { r: 255, g: 0, b: 0 };
+        } else {
+            let mut pixel = pixels_shared.lock().unwrap();
+            (*pixel)[y][x] = Pixel { r: 255, g: 255, b: 255 };
+        }
+    }
+}
 
 fn main() {
     let cam = Camera::new();
-    let s = Sphere::create_sphere(Point3D{x: 3.0 , y: 0.0 , z: 10.0}, 2.0);
-    print_ppm_header(1920, 1080);
-    for y in (0..1080).rev() {
-        for x in 0..1920 {
-            // print!("{}, {}\n", x, y);
-            let u:f64 = x as f64 / 1920.0;
-            let v: f64 = y as f64 / 1080.0;
-            let r = cam.ray(u, v);
-            let hit = s.hits(r);
-            match hit {
-                None => print_pixel(0, 0, 255),
-                _ => print_pixel(255, 0, 0)
-            }
-        }
+    let s = Sphere::create_sphere(Point3D{ x: 0.0, y: 0.0, z: 10.0}, 2.5);
+    let pixels = Arc::new(Mutex::new(init_pixels(15360, 8640)));
+    let mut handles = vec![];
+    for y in 0..(*pixels).lock().unwrap().len() {
+        let pixels_shared = Arc::clone(&pixels);
+        let handle = thread::spawn( move || {
+            calculate_raytracer(y, cam, s, pixels_shared);
+        });
+        handles.push(handle);
     }
+    for h in handles {
+        h.join().unwrap();
+    }
+    print_ppm_header(15360, 8640);
+    print_pixels((*pixels).lock().unwrap());
+    // (*pixels).lock().unwrap().iter().for_each(|line| line.iter().for_each(|p| print_pixel(lock, *p)));
+    // let file = create_ppm(15360, 8640);
+    // (*pixels).lock().unwrap().iter().for_each(|line| line.iter().for_each(|p| write_pixel(&file, *p)));
 }
