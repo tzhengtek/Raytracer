@@ -33,7 +33,7 @@ pub struct Primitive {
 #[derive(Serialize, Deserialize, Debug)]
 pub struct ConfSphere {
     pub position: Point,
-    pub r: f32,
+    pub r: f64,
     pub color: Color,
 }
 
@@ -61,15 +61,15 @@ pub struct ConfCamera {
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Resolution {
-    pub width: f32,
-    pub height: f32,
+    pub width: i32,
+    pub height: i32,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Point {
-    pub x: f32,
-    pub y: f32,
-    pub z: f32,
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
 }
 
 pub fn configparser(input: String) -> Scene {
