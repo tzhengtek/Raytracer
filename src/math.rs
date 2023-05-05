@@ -5,7 +5,7 @@
 // Vector3D
 //
 
-use std::ops;
+use std::{ops, f64::consts::PI};
 
 #[derive(Copy, Clone, Default)]
 pub struct Point3D {
@@ -34,14 +34,22 @@ impl Vector3D {
     pub fn length(self) -> f64 {
         (self.x.powf(2.0) + self.y.powf(2.0) + self.z.powf(2.0)).sqrt()
     }
+    pub fn normalize(self) -> Vector3D {
+        Self {x: self.x / self.length(), y: self.y / self.length(), z: self.z / self.length()}
+    }
     pub fn dot_product(self, _rhs: Vector3D) -> f64 {
         self.x * _rhs.x + self.y * _rhs.y  + self.z * _rhs.z
     }
     pub fn cross_product(self, _rhs: Vector3D) -> Vector3D {
-        Vector3D    {   x: self.y * _rhs.z - self.z * _rhs.y,
+        Self    {   x: self.y * _rhs.z - self.z * _rhs.y,
                         y: self.z * _rhs.x - self.x * _rhs.z,
                         z: self.x * _rhs.y - self.y * _rhs.x,
                     }
+    }
+    pub fn get_incidence_angle(self, _rhs: Vector3D) -> f64 {
+        let dot_result = self.dot_product(_rhs);
+        let norm_result = self.length() * _rhs.length();
+        return ((dot_result / norm_result).acos()) * 180.0/PI;
     }
 }
 
@@ -135,7 +143,6 @@ impl ops::DivAssign<f64> for Vector3D {
 
 impl ops::Sub<Point3D> for Point3D {
     type Output = Vector3D;
-
     fn sub(self, _rhs: Point3D) -> Vector3D {
         Vector3D    {   x: (self.x - _rhs.x).powf(2.0),
                         y: (self.y - _rhs.y).powf(2.0),

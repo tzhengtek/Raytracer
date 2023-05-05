@@ -3,3 +3,5 @@ target/
 render.ppm
 .vscode
 test*
+output*
+error*
