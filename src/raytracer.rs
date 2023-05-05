@@ -5,6 +5,8 @@
 // raytracer
 //
 
+use std::f64::consts::PI;
+
 use crate::math;
 use crate::formula;
 
@@ -29,8 +31,11 @@ pub struct Rectangle3D {
 
 #[derive(Copy, Clone, Default)]
 pub struct Camera {
+    pub width: i32,
+    pub height: i32,
     pub origin: math::Point3D,
-    pub screen:Rectangle3D,
+    pub direction: math::Vector3D,
+    pub fov: u16,
 }
 
 pub struct AmbiantLight {
@@ -61,7 +66,6 @@ impl Sphere {
         let _center = math::Vector3D::create_vector(self.center.x, self.center.y, self.center.z);
         _ray.direction = _ray.direction.normalize();
         let _a = _ray.direction.dot_product(_ray.direction);
-        // eprintln!("a = {}", _a);
         let _b = 2.0 * (_ray.direction.dot_product(_origin - _center));
         let _c = (_origin - _center).dot_product(_origin - _center) - self.radius.powf(2.0);
         let result = formula::quadratic_solve(_a, _b, _c);
@@ -77,58 +81,29 @@ impl Sphere {
     }
 
     pub fn get_normal(self, hitpoint:math::Point3D) -> math::Vector3D {
-        // let _vector = math::Vector3D::create_vector(
-        math::Vector3D::create_vector(
-            (hitpoint.x - self.center.x) / self.radius,
-            (hitpoint.y - self.center.y) / self.radius,
-            (hitpoint.z - self.center.z) / self.radius)
-        // return _vector.normalize();
-    }
-}
-
-impl Rectangle3D {
-    pub fn create_rectangle(origin: math::Point3D, bottom_side: math::Vector3D, left_side:math::Vector3D) -> Self {
-        Self { origin: origin, bottom_side: bottom_side, left_side: left_side}
-    }
-    pub fn point_at(self, mut u: f64, mut v: f64) -> math::Point3D {
-        u = u.clamp(0.0, 1.0);
-        v = v.clamp(0.0, 1.0);
-        self.origin + self.bottom_side * u + self.left_side * v
+        let _vector = math::Vector3D::create_vector(
+            hitpoint.x - self.center.x,
+            hitpoint.y - self.center.y,
+            hitpoint.z - self.center.z);
+        return _vector.normalize();
     }
 }
 
 impl Camera {
-    pub fn new() -> Self {
+    pub fn new(width: i32, height: i32) -> Self {
         let origin = math::Point3D { x: 0.0, y: 0.0, z: 0.0 };
-        let screen = Rectangle3D {
-            origin: math::Point3D {
-                x: -0.96,
-                y: -0.54,
-                z: 1.0
-            },
-            bottom_side: math::Vector3D {
-                x: 1.92,
-                y: 0.0,
-                z: 0.0
-            },
-            left_side: math::Vector3D {
-                x: 0.0,
-                y: 1.08,
-                z: 0.0
-            }
-        };
-        Camera { origin: origin, screen: screen }
+        let direction = math::Vector3D { x: 0.0, y: 0.0, z: 10.0 };
+        Self { origin: origin, width: width, height, direction: direction, fov: 90}
     }
-    pub fn ray(self, mut u: f64, mut v: f64) -> Ray {
-        u = u.clamp(0.0, 1.0);
-        v = v.clamp(0.0, 1.0);
-        let pos = self.screen.point_at(u, v);
-        let vec: math::Vector3D = math::Vector3D {
-            x: pos.x - self.origin.x,
-            y: pos.y - self.origin.y,
-            z: pos.z - self.origin.z
+    pub fn ray(self, x: usize, y: usize) -> Ray {
+        let dist = (self.height as f64 / 2.0) / ((PI / 180.0) * (self.fov as f64 * 0.5)).tan();
+        let mut dir = self.direction.normalize() * dist;
+        dir += math::Vector3D {
+            x: x as f64 - self.width as f64 / 2.0,
+            y: self.height as f64 / 2.0 - y as f64,
+            z: 0.0
         };
-        Ray::create_ray(self.origin, vec)
+        Ray::create_ray(self.origin, dir)
     }
 }
 
