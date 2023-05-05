@@ -5,6 +5,7 @@
 // lib
 //
 
+pub mod camera;
 pub mod math;
 pub mod formula;
 pub mod raytracer;
