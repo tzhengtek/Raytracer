@@ -10,7 +10,7 @@ use std::fs;
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Scene {
-    pub camera: Camera,
+    pub camera: ConfCamera,
     pub primitives: Primitive,
     pub lights: Ligths,
 }
@@ -25,20 +25,20 @@ pub struct Ligths {
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Primitive {
-    pub spheres: Vec<Sphere>,
-    pub planes: Vec<Plane>,
+    pub spheres: Vec<ConfSphere>,
+    pub planes: Vec<ConfPlane>,
 }
 
 
 #[derive(Serialize, Deserialize, Debug)]
-pub struct Sphere {
+pub struct ConfSphere {
     pub position: Point,
     pub r: f32,
     pub color: Color,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-pub struct Plane {
+pub struct ConfPlane {
     pub axis: String,
     pub position: f32,
     pub color: Color,
@@ -52,7 +52,7 @@ pub struct Color {
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-pub struct Camera {
+pub struct ConfCamera {
     pub resolution: Resolution,
     pub position: Point,
     pub rotation: Point,
