@@ -40,6 +40,7 @@ pub struct Camera {
 
 pub struct AmbiantLight {
     pub position:math::Point3D,
+    pub intensity: f64,
 }
 
 #[derive(Copy, Clone, Default)]
@@ -62,12 +63,14 @@ impl Sphere {
     }
 
     pub fn hits(self, mut _ray: Ray) -> Option<math::Point3D> {
+        // let _dist = (_ray.origin - self.center).nor;
         let _origin = math::Vector3D::create_vector(_ray.origin.x, _ray.origin.y, _ray.origin.z);
         let _center = math::Vector3D::create_vector(self.center.x, self.center.y, self.center.z);
+        let _dist = _origin - _center;
         _ray.direction = _ray.direction.normalize();
         let _a = _ray.direction.dot_product(_ray.direction);
-        let _b = 2.0 * (_ray.direction.dot_product(_origin - _center));
-        let _c = (_origin - _center).dot_product(_origin - _center) - self.radius.powf(2.0);
+        let _b = 2.0 * (_ray.direction.dot_product(_dist));
+        let _c = (_dist).dot_product(_dist) - self.radius.powf(2.0);
         let result = formula::quadratic_solve(_a, _b, _c);
         match result {
             None => None,
@@ -81,11 +84,7 @@ impl Sphere {
     }
 
     pub fn get_normal(self, hitpoint:math::Point3D) -> math::Vector3D {
-        let _vector = math::Vector3D::create_vector(
-            hitpoint.x - self.center.x,
-            hitpoint.y - self.center.y,
-            hitpoint.z - self.center.z);
-        return _vector.normalize();
+        (hitpoint - self.center).normalize()
     }
 }
 
@@ -108,7 +107,7 @@ impl Camera {
 }
 
 impl AmbiantLight {
-    pub fn create_ambiant_light(origin: math::Point3D) -> Self {
-        Self { position: origin }
+    pub fn create_ambiant_light(origin: math::Point3D, intensity: f64) -> Self {
+        Self { position: origin, intensity: intensity }
     }
 }
