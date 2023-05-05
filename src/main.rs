@@ -19,14 +19,8 @@ pub fn init_pixels(width: i16, height: i16) -> Vec<Vec<Pixel>> {
 }
 
 pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>) {
-    let pixels = pixels_shared.lock().unwrap();
-    let height = pixels.len();
-    let width = pixels[y].len();
-    std::mem::drop(pixels);
-    for x in 0..width {
-        let u:f64 = x as f64 / width as f64;
-        let v: f64 = y as f64 / height as f64;
-        let r = cam.ray(u, v);
+    for x in 0..cam.width as usize {
+        let r = cam.ray(x, y);
         let hit = s.hits(r);
         match hit {
             Some(_) => {
@@ -42,8 +36,8 @@ pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<
 }
 
 fn main() {
-    let cam = Camera::new();
-    let s = Sphere::create_sphere(Point3D{ x: 0.0, y: 0.0, z: 10.0}, 2.5);
+    let cam = Camera::new(1920, 1080);
+    let s = Sphere::create_sphere(Point3D{ x: 6.0, y: 0.0, z: 10.0}, 2.5);
     let pixels = Arc::new(Mutex::new(init_pixels(1920, 1080)));
     let mut handles = vec![];
     for y in 0..(*pixels).lock().unwrap().len() {

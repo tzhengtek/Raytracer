@@ -34,6 +34,9 @@ impl Vector3D {
     pub fn length(self) -> f64 {
         (self.x.powf(2.0) + self.y.powf(2.0) + self.z.powf(2.0)).sqrt()
     }
+    pub fn normalize(self) -> Vector3D {
+        Self {x: self.x / self.length(), y: self.y / self.length(), z: self.z / self.length()}
+    }
     pub fn dot_product(self, _rhs: Vector3D) -> f64 {
         self.x * _rhs.x + self.y * _rhs.y  + self.z * _rhs.z
     }
