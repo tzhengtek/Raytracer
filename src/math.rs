@@ -34,11 +34,14 @@ impl Vector3D {
     pub fn length(self) -> f64 {
         (self.x.powf(2.0) + self.y.powf(2.0) + self.z.powf(2.0)).sqrt()
     }
+    pub fn normalize(self) -> Vector3D {
+        Self {x: self.x / self.length(), y: self.y / self.length(), z: self.z / self.length()}
+    }
     pub fn dot_product(self, _rhs: Vector3D) -> f64 {
         self.x * _rhs.x + self.y * _rhs.y  + self.z * _rhs.z
     }
     pub fn cross_product(self, _rhs: Vector3D) -> Vector3D {
-        Vector3D    {   x: self.y * _rhs.z - self.z * _rhs.y,
+        Self    {   x: self.y * _rhs.z - self.z * _rhs.y,
                         y: self.z * _rhs.x - self.x * _rhs.z,
                         z: self.x * _rhs.y - self.y * _rhs.x,
                     }

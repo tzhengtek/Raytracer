@@ -37,6 +37,13 @@ pub struct AmbiantLight {
     pub position:math::Point3D,
 }
 
+#[derive(Copy, Clone, Default)]
+pub struct Pixel {
+    pub r: u8,
+    pub g: u8,
+    pub b: u8
+}
+
 
 impl Ray {
     pub fn create_ray(origin: math::Point3D, direction: math::Vector3D) -> Self {
@@ -49,30 +56,32 @@ impl Sphere {
         Self { center: center, radius: radius }
     }
 
-    pub fn hits(self, _ray: Ray) -> Option<math::Point3D> {
+    pub fn hits(self, mut _ray: Ray) -> Option<math::Point3D> {
         let _origin = math::Vector3D::create_vector(_ray.origin.x, _ray.origin.y, _ray.origin.z);
         let _center = math::Vector3D::create_vector(self.center.x, self.center.y, self.center.z);
+        _ray.direction = _ray.direction.normalize();
         let _a = _ray.direction.dot_product(_ray.direction);
+        // eprintln!("a = {}", _a);
         let _b = 2.0 * (_ray.direction.dot_product(_origin - _center));
         let _c = (_origin - _center).dot_product(_origin - _center) - self.radius.powf(2.0);
         let result = formula::quadratic_solve(_a, _b, _c);
         match result {
             None => None,
             Some(k) => {
-                            // println!("K = {}", k);
-                            Some(math::Point3D::create_point(
-                                _ray.direction.x * k,
-                                _ray.direction.y * k,
-                                _ray.direction.z * k))
-                            },
+                Some(math::Point3D::create_point(
+                    _ray.origin.x + _ray.direction.x * k,
+                    _ray.origin.y + _ray.direction.y * k,
+                    _ray.origin.z + _ray.direction.z * k))
+                },
         }
     }
 
     pub fn get_normal(self, hitpoint:math::Point3D) -> math::Vector3D {
-        return math::Vector3D::create_vector(
+        let _vector = math::Vector3D::create_vector(
             hitpoint.x - self.center.x,
             hitpoint.y - self.center.y,
             hitpoint.z - self.center.z);
+        return _vector.normalize();
     }
 }
 
