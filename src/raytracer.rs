@@ -77,11 +77,12 @@ impl Sphere {
     }
 
     pub fn get_normal(self, hitpoint:math::Point3D) -> math::Vector3D {
-        let _vector = math::Vector3D::create_vector(
-            hitpoint.x - self.center.x,
-            hitpoint.y - self.center.y,
-            hitpoint.z - self.center.z);
-        return _vector.normalize();
+        // let _vector = math::Vector3D::create_vector(
+        math::Vector3D::create_vector(
+            (hitpoint.x - self.center.x) / self.radius,
+            (hitpoint.y - self.center.y) / self.radius,
+            (hitpoint.z - self.center.z) / self.radius)
+        // return _vector.normalize();
     }
 }
 

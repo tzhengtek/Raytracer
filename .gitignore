@@ -4,4 +4,4 @@ render.ppm
 .vscode
 test*
 output*
-error
+error*
