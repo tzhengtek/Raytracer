@@ -9,6 +9,7 @@ use raytracer::raytracer::*;
 use raytracer::math::Point3D;
 use raytracer::math::Vector3D;
 use raytracer::render::*;
+use raytracer::parser::*;
 use std::thread;
 use std::sync::Arc;
 use std::sync::Mutex;
@@ -39,8 +40,9 @@ pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<
 }
 
 fn main() {
-    let cam = Camera::new(1920, 1080);
-    let s = Sphere::create_sphere(Point3D{ x: 0.0, y: 0.0, z: 15.0}, 5.5);
+    let _scene: Scene = configparser("./scene.json".to_string());
+    let cam = Camera::new(_scene.camera.resolution.width, _scene.camera.resolution.height);
+    let s = Sphere::create_sphere(Point3D{ x: _scene.primitives.spheres[0].position.x, y: _scene.primitives.spheres[0].position.y, z: _scene.primitives.spheres[0].position.y}, _scene.primitives.spheres[0].r);
     let pixels = Arc::new(Mutex::new(init_pixels(1920, 1080)));
     let mut handles = vec![];
     for y in 0..(*pixels).lock().unwrap().len() {
