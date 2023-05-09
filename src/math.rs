@@ -5,9 +5,10 @@
 // Vector3D
 //
 
+use serde::{Deserialize, Serialize};
 use std::{ops, f64::consts::PI};
 
-#[derive(Copy, Clone, Default)]
+#[derive(Serialize, Deserialize, Debug, Copy, Clone, Default)]
 pub struct Point3D {
     pub x: f64,
     pub y: f64,
