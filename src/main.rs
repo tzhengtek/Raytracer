@@ -39,20 +39,30 @@ pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<
 }
 
 fn main() {
-    let cam = Camera::new(1920, 1080);
+    let cam = Camera::new(15360, 8640);
     let s = Sphere::create_sphere(Point3D{ x: 0.0, y: 4.0, z: 10.0}, 5.5);
-    let pixels = Arc::new(Mutex::new(init_pixels(1920, 1080)));
+    let pixels = Arc::new(Mutex::new(init_pixels(15360, 8640)));
+    let nb_threads = 8;
     let mut handles = vec![];
-    for y in 0..(*pixels).lock().unwrap().len() {
+    for t in 0..nb_threads {
         let pixels_shared = Arc::clone(&pixels);
         let handle = thread::spawn( move || {
-            calculate_raytracer(y, cam, s, pixels_shared);
+            let start = (cam.height / nb_threads) * t;
+            let end;
+            if t == nb_threads - 1 {
+                end = (cam.height / nb_threads) * (t + 1) + cam.height % nb_threads;
+            } else {
+                end = (cam.height / nb_threads) * (t + 1);
+            }
+            for y in start..end {
+                calculate_raytracer(y as usize, cam, s, pixels_shared.clone());
+            }
         });
         handles.push(handle);
     }
     for h in handles {
         h.join().unwrap();
     }
-    print_ppm_header(1920, 1080);
+    print_ppm_header(15360, 8640);
     print_pixels((*pixels).lock().unwrap());
 }
