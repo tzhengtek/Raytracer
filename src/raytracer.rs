@@ -25,6 +25,11 @@ pub struct AmbiantLight {
     pub intensity: f64,
 }
 
+pub struct DirectionalLight {
+    pub direction:math::Vector3D,
+    pub intensity: f64,
+}
+
 #[derive(Copy, Clone, Default)]
 pub struct Pixel {
     pub r: u8,
@@ -71,5 +76,11 @@ impl Sphere {
 impl AmbiantLight {
     pub fn create_ambiant_light(origin: math::Point3D, intensity: f64) -> Self {
         Self { position: origin, intensity: intensity }
+    }
+}
+
+impl DirectionalLight {
+    pub fn create_directional_light(direction: math::Vector3D, intensity: f64) -> Self {
+        Self { direction: direction, intensity: intensity }
     }
 }
