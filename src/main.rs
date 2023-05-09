@@ -23,7 +23,7 @@ pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<
     for x in 0..cam.width as usize {
         let r = cam.ray(x, y);
         let hit = s.hits(r);
-        let directionalLight = DirectionalLight::create_directional_light(Vector3D { x: 1.0, y: 1.0, z: -1.0 }, 0.2);
+        let directionalLight = DirectionalLight::create_directional_light(Vector3D { x: 1.0, y: 1.0, z: -1.0 }, 0.5, 255, 255, 255);
         match hit {
             Some(hitpoint) => {
                 let hitpoint_towards_light =  (-1.0) * directionalLight.direction;
@@ -31,7 +31,10 @@ pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<
                 let angle = hitpoint_towards_light.get_incidence_angle(s.get_normal(hitpoint));
                 let intensity: f64 = 1.0 - ((angle / 90.0) * (1.0 - directionalLight.intensity));
                 let mut pixel = pixels_shared.lock().unwrap();
-                (*pixel)[y][x] = Pixel { r: (255.0 * intensity) as u8, g: 0, b: 0 };
+                let final_r = ((((s.r as f64) / 255.0) * ((directionalLight.r as f64) / 255.0)) * intensity * 255.0) as u8;
+                let final_g = ((((s.g as f64) / 255.0) * ((directionalLight.g as f64) / 255.0)) * intensity * 255.0) as u8;
+                let final_b = ((((s.b as f64) / 255.0) * ((directionalLight.b as f64) / 255.0)) * intensity * 255.0) as u8;
+                (*pixel)[y][x] = Pixel { r: final_r, g: final_g, b: final_b};
             },
             None => {
                 let mut pixel = pixels_shared.lock().unwrap();
@@ -44,7 +47,7 @@ pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<
 fn main() {
     let _scene: Scene = configparser("./scene.json".to_string());
     let cam = Camera::new(_scene.camera.resolution.width, _scene.camera.resolution.height);
-    let s = Sphere::create_sphere(Point3D{ x: _scene.primitives.spheres[0].position.x, y: _scene.primitives.spheres[0].position.y, z: _scene.primitives.spheres[0].position.z}, _scene.primitives.spheres[0].r);
+    let s = Sphere::create_sphere(Point3D{ x: _scene.primitives.spheres[0].position.x, y: _scene.primitives.spheres[0].position.y, z: _scene.primitives.spheres[0].position.z}, _scene.primitives.spheres[0].r, 0, 0, 255);
     let pixels = Arc::new(Mutex::new(init_pixels(cam.width, cam.height)));
     let nb_threads = 8;
     let mut handles = vec![];

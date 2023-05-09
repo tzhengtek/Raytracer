@@ -18,6 +18,9 @@ pub struct Ray {
 pub struct Sphere {
     pub center: math::Point3D,
     pub radius: f64,
+    pub r: u8,
+    pub g: u8,
+    pub b: u8
 }
 
 pub struct AmbiantLight {
@@ -28,6 +31,9 @@ pub struct AmbiantLight {
 pub struct DirectionalLight {
     pub direction:math::Vector3D,
     pub intensity: f64,
+    pub r: u8,
+    pub g: u8,
+    pub b: u8
 }
 
 #[derive(Copy, Clone, Default)]
@@ -44,8 +50,8 @@ impl Ray {
 }
 
 impl Sphere {
-    pub fn create_sphere(center: math::Point3D, radius: f64) -> Self {
-        Self { center: center, radius: radius }
+    pub fn create_sphere(center: math::Point3D, radius: f64, r: u8, g: u8, b: u8) -> Self {
+        Self { center: center, radius: radius, r: r, g: g, b: b }
     }
 
     pub fn hits(self, mut _ray: Ray) -> Option<math::Point3D> {
@@ -80,7 +86,7 @@ impl AmbiantLight {
 }
 
 impl DirectionalLight {
-    pub fn create_directional_light(direction: math::Vector3D, intensity: f64) -> Self {
-        Self { direction: direction, intensity: intensity }
+    pub fn create_directional_light(direction: math::Vector3D, intensity: f64, r: u8, g: u8, b: u8) -> Self {
+        Self { direction: direction, intensity: intensity, r: r, g: g, b: b }
     }
 }
