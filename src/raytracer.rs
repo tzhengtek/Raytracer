@@ -5,8 +5,6 @@
 // raytracer
 //
 
-use std::f64::consts::PI;
-
 use crate::math;
 use crate::formula;
 
@@ -22,24 +20,9 @@ pub struct Sphere {
     pub radius: f64,
 }
 
-#[derive(Copy, Clone, Default)]
-pub struct Rectangle3D {
-    pub origin: math::Point3D,
-    pub bottom_side: math::Vector3D,
-    pub left_side: math::Vector3D,
-}
-
-#[derive(Copy, Clone, Default)]
-pub struct Camera {
-    pub width: i32,
-    pub height: i32,
-    pub origin: math::Point3D,
-    pub direction: math::Vector3D,
-    pub fov: u16,
-}
-
 pub struct AmbiantLight {
     pub position:math::Point3D,
+    pub intensity: f64,
 }
 
 #[derive(Copy, Clone, Default)]
@@ -48,7 +31,6 @@ pub struct Pixel {
     pub g: u8,
     pub b: u8
 }
-
 
 impl Ray {
     pub fn create_ray(origin: math::Point3D, direction: math::Vector3D) -> Self {
@@ -64,10 +46,11 @@ impl Sphere {
     pub fn hits(self, mut _ray: Ray) -> Option<math::Point3D> {
         let _origin = math::Vector3D::create_vector(_ray.origin.x, _ray.origin.y, _ray.origin.z);
         let _center = math::Vector3D::create_vector(self.center.x, self.center.y, self.center.z);
+        let _dist = _origin - _center;
         _ray.direction = _ray.direction.normalize();
         let _a = _ray.direction.dot_product(_ray.direction);
-        let _b = 2.0 * (_ray.direction.dot_product(_origin - _center));
-        let _c = (_origin - _center).dot_product(_origin - _center) - self.radius.powf(2.0);
+        let _b = 2.0 * (_ray.direction.dot_product(_dist));
+        let _c = (_dist).dot_product(_dist) - self.radius.powf(2.0);
         let result = formula::quadratic_solve(_a, _b, _c);
         match result {
             None => None,
@@ -81,34 +64,12 @@ impl Sphere {
     }
 
     pub fn get_normal(self, hitpoint:math::Point3D) -> math::Vector3D {
-        let _vector = math::Vector3D::create_vector(
-            hitpoint.x - self.center.x,
-            hitpoint.y - self.center.y,
-            hitpoint.z - self.center.z);
-        return _vector.normalize();
-    }
-}
-
-impl Camera {
-    pub fn new(width: i32, height: i32) -> Self {
-        let origin = math::Point3D { x: 0.0, y: 0.0, z: 0.0 };
-        let direction = math::Vector3D { x: 0.0, y: 0.0, z: 10.0 };
-        Self { origin: origin, width: width, height, direction: direction, fov: 90}
-    }
-    pub fn ray(self, x: usize, y: usize) -> Ray {
-        let dist = (self.height as f64 / 2.0) / ((PI / 180.0) * (self.fov as f64 * 0.5)).tan();
-        let mut dir = self.direction.normalize() * dist;
-        dir += math::Vector3D {
-            x: x as f64 - self.width as f64 / 2.0,
-            y: self.height as f64 / 2.0 - y as f64,
-            z: 0.0
-        };
-        Ray::create_ray(self.origin, dir)
+        (hitpoint - self.center).normalize()
     }
 }
 
 impl AmbiantLight {
-    pub fn create_ambiant_light(origin: math::Point3D) -> Self {
-        Self { position: origin }
+    pub fn create_ambiant_light(origin: math::Point3D, intensity: f64) -> Self {
+        Self { position: origin, intensity: intensity }
     }
 }

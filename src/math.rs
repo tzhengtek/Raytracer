@@ -18,6 +18,9 @@ impl Point3D {
     pub fn create_point(x: f64, y: f64, z: f64) -> Self {
         Self { x: x, y: y, z:z }
     }
+    pub fn distance(self, _rhs: Point3D) -> f64 {
+        (self.x.powf(2.0) + self.y.powf(2.0) + self.z.powf(2.0)).sqrt()
+    }
 }
 
 #[derive(Copy, Clone, Default)]
@@ -144,9 +147,9 @@ impl ops::DivAssign<f64> for Vector3D {
 impl ops::Sub<Point3D> for Point3D {
     type Output = Vector3D;
     fn sub(self, _rhs: Point3D) -> Vector3D {
-        Vector3D    {   x: (self.x - _rhs.x).powf(2.0),
-                        y: (self.y - _rhs.y).powf(2.0),
-                        z: (self.z - _rhs.z).powf(2.0)
+        Vector3D    {   x: (self.x - _rhs.x),
+                        y: (self.y - _rhs.y),
+                        z: (self.z - _rhs.z)
                     }
     }
 }
