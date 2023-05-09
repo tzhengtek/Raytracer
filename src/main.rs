@@ -39,9 +39,9 @@ pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<
 }
 
 fn main() {
-    let cam = Camera::new(15360, 8640);
+    let cam = Camera::new(1920, 1080);
     let s = Sphere::create_sphere(Point3D{ x: 0.0, y: 4.0, z: 10.0}, 5.5);
-    let pixels = Arc::new(Mutex::new(init_pixels(15360, 8640)));
+    let pixels = Arc::new(Mutex::new(init_pixels(1920, 1080)));
     let nb_threads = 8;
     let mut handles = vec![];
     for t in 0..nb_threads {
@@ -63,6 +63,6 @@ fn main() {
     for h in handles {
         h.join().unwrap();
     }
-    print_ppm_header(15360, 8640);
+    print_ppm_header(1920, 1080);
     print_pixels((*pixels).lock().unwrap());
 }
