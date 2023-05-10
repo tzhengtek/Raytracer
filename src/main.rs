@@ -5,6 +5,8 @@
 // main
 //
 
+use raytracer::lights::Lights;
+use raytracer::lights::Point;
 use raytracer::math::*;
 use raytracer::render::*;
 use raytracer::parser::*;
@@ -33,14 +35,14 @@ pub fn init_pixels(width: i32, height: i32) -> Vec<Vec<Pixel>> {
     vec![std::iter::repeat(Pixel { r: 0, g: 0, b:0 }).take(width as usize).collect(); height as usize]
 }
 
-pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>, light: &Ligths) {
+pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>, light: &Point) {
     // let light = AmbiantLight::create_ambiant_light(Point3D{x: 0.0, y: 0.0, z:0.0}, 0.0);
     for x in 0..cam.width as usize {
         let mut r = cam.ray(x, y);
         let hit = s.hits(&mut r);
         match hit {
             Some(hitpoint) => {
-                let hitpoint_to_light = Vector3D::create_vector(light.point.x - hitpoint.x, light.point.y - hitpoint.y, light.point.z - hitpoint.z);
+                let hitpoint_to_light = Vector3D::create_vector(light.origin.x - hitpoint.x, light.origin.y - hitpoint.y, light.origin.z - hitpoint.z);
                 let angle = hitpoint_to_light.get_incidence_angle(s.get_normal(hitpoint));
                 let intensity: f64 = 1.0 - ((angle / 90.0) * (1.0 - light.ambient));
                 let mut pixel = pixels_shared.lock().unwrap();
@@ -54,14 +56,14 @@ pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<
     }
 }
 
-pub fn calculate_raytracer_plane(y: usize, cam: Camera, s: Plane, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>, light: Ligths) {
+pub fn calculate_raytracer_plane(y: usize, cam: Camera, s: Plane, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>, light: Point) {
     // let light = AmbiantLight::create_ambiant_light(Point3D{x: 0.0, y: 0.0, z:0.0}, 0.0);
     for x in 0..cam.width as usize {
         let mut r = cam.ray(x, y);
         let hit = s.hits(&mut r);
         match hit {
             Some(hitpoint) => {
-                let hitpoint_to_light = Vector3D::create_vector(light.point.x - hitpoint.x, light.point.y - hitpoint.y, light.point.z - hitpoint.z);
+                let hitpoint_to_light = Vector3D::create_vector(light.origin.x - hitpoint.x, light.origin.y - hitpoint.y, light.origin.z - hitpoint.z);
                 let angle = hitpoint_to_light.get_incidence_angle(s.get_normal(hitpoint));
                 let intensity: f64 = 1.0 - ((angle / 90.0) * (1.0 - light.ambient));
                 // let intensity = 1.0;
@@ -121,7 +123,8 @@ pub fn raytracer_threads(scene: &Scene, s: Sphere, cam: Camera, pixels: Arc<Mute
     let mut handles = vec![];
     for t in 0..threads {
         let pixels_shared = Arc::clone(&pixels);
-        let lights = scene.lights.clone();
+        // let lights = scene.lights.clone();
+        let lights: Point = Point { origin: Point3D { x: 0.0, y: 0.0, z: 0.0 }, color: Pixel { r: 255, g: 255, b: 255 }, ambient: 1.0 };
         let handle = thread::spawn( move || {
             let start = (cam.height / threads) * t;
             let end;
