@@ -14,10 +14,10 @@ pub struct Ray {
     pub direction: math::Vector3D
 }
 
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Debug)]
 pub struct Sphere {
-    pub center: math::Point3D,
-    pub radius: f64,
+    pub center: Option<math::Point3D>,
+    pub radius: Option<f64>,
 }
 
 pub struct AmbiantLight {
@@ -40,17 +40,17 @@ impl Ray {
 
 impl Sphere {
     pub fn create_sphere(center: math::Point3D, radius: f64) -> Self {
-        Self { center: center, radius: radius }
+        Self { center: Some(center), radius: Some(radius) }
     }
 
     pub fn hits(self, mut _ray: Ray) -> Option<math::Point3D> {
         let _origin = math::Vector3D::create_vector(_ray.origin.x, _ray.origin.y, _ray.origin.z);
-        let _center = math::Vector3D::create_vector(self.center.x, self.center.y, self.center.z);
+        let _center = math::Vector3D::create_vector(self.center?.x, self.center?.y, self.center?.z);
         let _dist = _origin - _center;
         _ray.direction = _ray.direction.normalize();
         let _a = _ray.direction.dot_product(_ray.direction);
         let _b = 2.0 * (_ray.direction.dot_product(_dist));
-        let _c = (_dist).dot_product(_dist) - self.radius.powf(2.0);
+        let _c = (_dist).dot_product(_dist) - self.radius?.powf(2.0);
         let result = formula::quadratic_solve(_a, _b, _c);
         match result {
             None => None,
@@ -64,7 +64,8 @@ impl Sphere {
     }
 
     pub fn get_normal(self, hitpoint:math::Point3D) -> math::Vector3D {
-        (hitpoint - self.center).normalize()
+        let center = self.center.unwrap_or_else(|| panic!("Sphere center not set!"));
+        (hitpoint - center).normalize()
     }
 }
 
