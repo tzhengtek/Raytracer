@@ -5,8 +5,11 @@
 // raytracer
 //
 
+use serde::Deserialize;
+use serde::Serialize;
 use crate::math;
 use crate::formula;
+
 
 #[derive(Copy, Clone, Default)]
 pub struct Ray {
@@ -14,9 +17,10 @@ pub struct Ray {
     pub direction: math::Vector3D
 }
 
-#[derive(Copy, Clone, Default)]
+#[derive(Serialize, Deserialize, Copy, Clone, Default, Debug)]
 pub struct Sphere {
     pub center: math::Point3D,
+    pub color: Pixel,
     pub radius: f64,
 }
 
@@ -32,7 +36,7 @@ pub struct AmbiantLight {
     pub intensity: f64,
 }
 
-#[derive(Copy, Clone, Default)]
+#[derive(Serialize, Deserialize, Copy, Clone, Default, Debug)]
 pub struct Pixel {
     pub r: u8,
     pub g: u8,
@@ -51,8 +55,8 @@ impl Plane {
     }
 
     pub fn hits(&self, mut _ray: Ray) -> Option<math::Point3D> {
-            _ray.direction = _ray.direction.normalize();
-        let _normal = self.normal;
+        _ray.direction = _ray.direction.normalize();
+        let _normal = self.normal.normalize();
         let dot_result = _ray.direction.dot_product(_normal);
         if dot_result.abs() > 0.0 {
             let diff = self.origin - _ray.origin;
@@ -73,8 +77,8 @@ impl Plane {
 }
 
 impl Sphere {
-    pub fn create_sphere(center: math::Point3D, radius: f64) -> Self {
-        Self { center: center, radius: radius }
+    pub fn create_sphere(center: math::Point3D, radius: f64, color: Pixel) -> Self {
+        Self { center, radius, color }
     }
 
     pub fn hits(self, mut _ray: Ray) -> Option<math::Point3D> {
@@ -89,6 +93,7 @@ impl Sphere {
         match result {
             None => None,
             Some(k) => {
+                println!("{}", k);
                 Some(math::Point3D::create_point(
                     _ray.origin.x + _ray.direction.x * k,
                     _ray.origin.y + _ray.direction.y * k,

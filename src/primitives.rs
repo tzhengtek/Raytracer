@@ -6,7 +6,7 @@
 //
 
 use crate::formula;
-use crate::math;
+use crate::math::*;
 use crate::raytracer::Ray;
 
 #[derive(Copy, Clone, Default)]
@@ -18,35 +18,36 @@ pub struct Pixel {
 
 #[derive(Copy, Clone, Default)]
 pub struct Sphere {
-    pub center: math::Point3D,
+    pub center: Point3D,
     pub radius: f64,
+    pub color: Pixel
 }
 
 #[derive(Copy, Clone, Default)]
 pub struct Plane {
-    pub origin: math::Point3D,
-    pub normal: math::Vector3D,
+    pub origin: Point3D,
+    pub normal: Vector3D,
     pub color: Pixel,
 }
 
 trait Primitive {
-    // fn new(name: String) -> Self;
-    fn hits(self, _ray: &mut Ray) -> Option<math::Point3D>;
-    fn get_normal(self, hitpoint: math::Point3D) -> math::Vector3D;
+    // fn new(_origin: Point3D, _direction:) -> Self;
+    fn hits(self, _ray: &mut Ray) -> Option<Point3D>;
+    fn get_normal(self, hitpoint: Point3D) -> Vector3D;
 }
 
 impl Sphere {
-    pub fn create_sphere(_center: math::Point3D, _radius: f64) -> Self {
-        Self { center: _center, radius: _radius }
+    pub fn create_sphere(_origin: Point3D, _radius: f64, _color: Pixel) -> Self {
+        Self { center: _origin, radius: _radius, color: _color }
     }
 }
 
 impl Primitive for Plane {
-    // pub fn create_plane(_origin: math::Point3D, _normal: math::Vector3D, _color: Pixel) -> Self {
+    // fn create_plane(_origin: Point3D, _normal: Vector3D, _color: Pixel) -> Self {
     //     Self {origin: _origin, normal: _normal, color: _color}
     // }
 
-    fn hits(self, _ray: &mut Ray) -> Option<math::Point3D> {
+    fn hits(self, _ray: &mut Ray) -> Option<Point3D> {
             _ray.direction = _ray.direction.normalize();
         let _normal = self.normal;
         let dot_result = _ray.direction.dot_product(_normal);
@@ -54,7 +55,7 @@ impl Primitive for Plane {
             let diff = self.origin - _ray.origin;
             let k = diff.dot_product(_normal) / dot_result;
             if k > (1.0 as f64).powf(-6.0) {
-                return Some(math::Point3D::create_point(
+                return Some(Point3D::create_point(
                     _ray.origin.x + _ray.direction.x * k,
                     _ray.origin.y + _ray.direction.y * k,
                     _ray.origin.z + _ray.direction.z * k));
@@ -63,7 +64,7 @@ impl Primitive for Plane {
         return None;
     }
 
-    fn get_normal(self, _hitpoint: math::Point3D) -> math::Vector3D {
+    fn get_normal(self, _hitpoint: Point3D) -> Vector3D {
         self.normal
     }
 }
@@ -73,9 +74,9 @@ impl Primitive for Sphere {
     //     Sphere
     // }
 
-    fn hits(self, _ray: &mut Ray) -> Option<math::Point3D> {
-        let _origin = math::Vector3D::create_vector(_ray.origin.x, _ray.origin.y, _ray.origin.z);
-        let _center = math::Vector3D::create_vector(self.center.x, self.center.y, self.center.z);
+    fn hits(self, _ray: &mut Ray) -> Option<Point3D> {
+        let _origin = Vector3D::create_vector(_ray.origin.x, _ray.origin.y, _ray.origin.z);
+        let _center = Vector3D::create_vector(self.center.x, self.center.y, self.center.z);
         let _dist = _origin - _center;
         _ray.direction = _ray.direction.normalize();
         let _a = _ray.direction.dot_product(_ray.direction);
@@ -85,7 +86,7 @@ impl Primitive for Sphere {
         match result {
             None => None,
             Some(k) => {
-                Some(math::Point3D::create_point(
+                Some(Point3D::create_point(
                     _ray.origin.x + _ray.direction.x * k,
                     _ray.origin.y + _ray.direction.y * k,
                     _ray.origin.z + _ray.direction.z * k))
@@ -93,7 +94,7 @@ impl Primitive for Sphere {
         }
     }
 
-    fn get_normal(self, hitpoint:math::Point3D) -> math::Vector3D {
+    fn get_normal(self, hitpoint:Point3D) -> Vector3D {
         (hitpoint - self.center).normalize()
     }
 }

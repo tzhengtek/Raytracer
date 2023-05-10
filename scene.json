@@ -18,23 +18,21 @@
 
     "primitives":
     {
-        "spheres": [
-            {
-                "position":
+        "spheres": [{
+                "center":
                 {
                     "x": 0.0,
                     "y": 0.0,
                     "z": 10.0
                 },
-                "r": 5,
+                "radius": 5,
                 "color":
                 {
                     "r": 0,
                     "g": 0,
                     "b": 0
                 }
-            }
-            ],
+            }],
         "planes": [{
             "origin":
             {
@@ -63,8 +61,8 @@
         "diffuse": 0.6,
         "points":
         {
-            "x": 6.0,
-            "y": 11.0,
+            "x": 0.0,
+            "y": 20.0,
             "z": 0.0
         },
         "directional": true
