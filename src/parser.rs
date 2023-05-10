@@ -38,14 +38,23 @@ pub struct Scene {
     #[serde(deserialize_with = "parse_primitive")]
     pub primitives: Vec<Box<dyn Primitive>>,
     pub lights: Ligths,
+    pub threads: u16,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct Ligths {
+    pub types: i32,
+    pub diffuse: f64,
+    pub ambient: f64,
+    pub point: Point3D,
+    pub color: Color,
+    pub directional: Dir
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy)]
-pub struct Ligths {
-    pub ambient: f64,
-    pub diffuse: f64,
-    pub points: Point3D,
-    pub directional: bool,
+pub struct Dir {
+    pub a: f64,
+    pub b: f64,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy)]
@@ -55,7 +64,7 @@ pub struct ConfSphere {
     pub color: Color,
 }
 
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ConfPlane {
     pub origin: Point3D,
     pub normal: Vector3D,

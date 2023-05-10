@@ -3,7 +3,7 @@
     {
         "resolution":
             {
-                "width": 1920, "height": 1080
+                "width": 1280, "height": 720
             },
         "position":
             {
@@ -22,8 +22,8 @@
             {
                 "center":
                 {
-                    "x": 0.0,
-                    "y": 0.0,
+                    "x": 4.0,
+                    "y": 2.0,
                     "z": 10.0
                 },
                 "radius": 5,
@@ -38,7 +38,7 @@
                 "center":
                 {
                     "x": 0.0,
-                    "y": 0.0,
+                    "y": 7.0,
                     "z": 10.0
                 },
                 "radius": 194,
@@ -74,15 +74,30 @@
 
     "lights":
     {
-        "ambient": 0.0,
-        "diffuse": 0.6,
-        "points":
+        "types": 0,
+        "diffuse": 0.0,
+        "ambient": 0.2,
+        "point":
         {
             "x": 0.0,
-            "y": 0.0,
+            "y": 5.0,
             "z": 0.0
         },
-        "directional": true
-    }
+
+        "color":
+        {
+            "r": 255,
+            "g": 255,
+            "b": 255
+        },
+        "directional":
+        {
+            "a": 0.0,
+            "b": 0.0
+        }
+    },
+
+    "threads": 8
+
 }
 
