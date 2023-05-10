@@ -8,7 +8,6 @@
 use serde::Deserialize;
 use serde::Serialize;
 use crate::math;
-use crate::formula;
 
 #[derive(Copy, Clone, Default)]
 pub struct Ray {
