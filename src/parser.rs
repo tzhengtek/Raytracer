@@ -82,7 +82,7 @@ pub struct Color {
 pub struct ConfCamera {
     pub resolution: Resolution,
     pub position: Point3D,
-    pub rotation: Point3D,
+    pub rotation: Vector3D,
     pub fov: f32
 }
 

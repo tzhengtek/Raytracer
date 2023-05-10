@@ -77,7 +77,7 @@ pub fn calculate_raytracer_plane(y: usize, cam: Camera, s: Plane, pixels_shared:
 }
 
 fn display_scene(scene: &Scene, params: Parameters) {
-    let cam = Camera::new(scene.camera.resolution.width, scene.camera.resolution.height);
+    let cam = Camera::create_camera(scene.camera.resolution.width, scene.camera.resolution.height, scene.camera.position, scene.camera.rotation, scene.camera.fov);
     // let s = Sphere::create_sphere(Point3D{ x: scene.primitives.spheres[0].position.x, y: scene.primitives.spheres[0].position.y, z: scene.primitives.spheres[0].position.z}, scene.primitives.spheres[0].r);
     let s = Sphere::create_sphere(Point3D { x: 0.0, y: 0.0, z: 10.0 }, 5.0, Pixel { r: 255, g: 0, b: 0 });
     let pixels = Arc::new(Mutex::new(init_pixels(cam.width, cam.height)));
