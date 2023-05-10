@@ -20,14 +20,14 @@ pub fn init_pixels(width: i32, height: i32) -> Vec<Vec<Pixel>> {
     vec![std::iter::repeat(Pixel { r: 0, g: 0, b:0 }).take(width as usize).collect(); height as usize]
 }
 
-pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>, light: Ligths) {
+pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>, light: &Ligths) {
     // let light = AmbiantLight::create_ambiant_light(Point3D{x: 0.0, y: 0.0, z:0.0}, 0.0);
     for x in 0..cam.width as usize {
         let r = cam.ray(x, y);
         let hit = s.hits(r);
         match hit {
             Some(hitpoint) => {
-                let hitpoint_to_light = Vector3D::create_vector(light.points.x - hitpoint.x, light.points.y - hitpoint.y, light.points.z - hitpoint.z);
+                let hitpoint_to_light = Vector3D::create_vector(light.point.x - hitpoint.x, light.point.y - hitpoint.y, light.point.z - hitpoint.z);
                 let angle = hitpoint_to_light.get_incidence_angle(s.get_normal(hitpoint));
                 let intensity: f64 = 1.0 - ((angle / 90.0) * (1.0 - light.ambient));
                 let mut pixel = pixels_shared.lock().unwrap();
@@ -62,6 +62,7 @@ pub fn raytracer_threads(scene: Scene, s: Sphere, cam: Camera, pixels: Arc<Mutex
     let mut handles = vec![];
     for t in 0..threads {
         let pixels_shared = Arc::clone(&pixels);
+        let lights = _scene.lights.clone();
         let handle = thread::spawn( move || {
             let start = (cam.height / threads) * t;
             let end;
@@ -71,7 +72,8 @@ pub fn raytracer_threads(scene: Scene, s: Sphere, cam: Camera, pixels: Arc<Mutex
                 end = (cam.height / threads) * (t + 1);
             }
             for y in start..end {
-                calculate_raytracer(y as usize, cam, s, pixels_shared.clone(), scene.lights);
+
+                calculate_raytracer(y as usize, cam, s, pixels_shared.clone(), &lights[0]);
             }
         });
         handles.push(handle);
