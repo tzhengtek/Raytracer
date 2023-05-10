@@ -5,35 +5,39 @@
 // primitives
 //
 
+use std::fmt;
+
+use serde::Deserialize;
+use serde::Serialize;
 use crate::formula;
 use crate::math::*;
 use crate::raytracer::Ray;
 
-#[derive(Copy, Clone, Default)]
+#[derive(Serialize, Deserialize, Copy, Clone, Default, Debug)]
 pub struct Pixel {
     pub r: u8,
     pub g: u8,
     pub b: u8
 }
 
-#[derive(Copy, Clone, Default)]
+#[derive(Serialize, Deserialize, Copy, Clone, Default, Debug)]
 pub struct Sphere {
     pub center: Point3D,
     pub radius: f64,
     pub color: Pixel
 }
 
-#[derive(Copy, Clone, Default)]
+#[derive(Serialize, Deserialize, Copy, Clone, Default, Debug)]
 pub struct Plane {
     pub origin: Point3D,
     pub normal: Vector3D,
     pub color: Pixel,
 }
 
-trait Primitive {
-    // fn new(_origin: Point3D, _direction:) -> Self;
+pub trait Primitive {
     fn hits(self, _ray: &mut Ray) -> Option<Point3D>;
     fn get_normal(self, hitpoint: Point3D) -> Vector3D;
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result;
 }
 
 impl Sphere {
@@ -42,10 +46,16 @@ impl Sphere {
     }
 }
 
+impl fmt::Debug for dyn Primitive {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        self.fmt(f)
+    }
+}
+
 impl Primitive for Plane {
-    // fn create_plane(_origin: Point3D, _normal: Vector3D, _color: Pixel) -> Self {
-    //     Self {origin: _origin, normal: _normal, color: _color}
-    // }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{:?}\n", self)
+    }
 
     fn hits(self, _ray: &mut Ray) -> Option<Point3D> {
             _ray.direction = _ray.direction.normalize();
@@ -70,10 +80,9 @@ impl Primitive for Plane {
 }
 
 impl Primitive for Sphere {
-    // fn new(name: String) -> Self {
-    //     Sphere
-    // }
-
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{:?}\n", self)
+    }
     fn hits(self, _ray: &mut Ray) -> Option<Point3D> {
         let _origin = Vector3D::create_vector(_ray.origin.x, _ray.origin.y, _ray.origin.z);
         let _center = Vector3D::create_vector(self.center.x, self.center.y, self.center.z);

@@ -5,13 +5,10 @@
 // main
 //
 
-use raytracer::raytracer::*;
 use raytracer::math::*;
-use raytracer::render::*;
 use raytracer::parser::*;
 use raytracer::camera::*;
-// use raytracer::primitives::Primitive;
-use std::thread;
+use raytracer::primitives::{Pixel, Plane, Sphere, Primitive};
 use std::sync::Arc;
 use std::sync::Mutex;
 
@@ -21,8 +18,8 @@ pub fn init_pixels(width: i16, height: i16) -> Vec<Vec<Pixel>> {
 
 pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>, light: Ligths) {
     for x in 0..cam.width as usize {
-        let r = cam.ray(x, y);
-        let hit = s.hits(r);
+        let mut r = cam.ray(x, y);
+        let hit = s.hits(&mut r);
         match hit {
             Some(hitpoint) => {
                 let hitpoint_to_light = Vector3D::create_vector(light.points.x - hitpoint.x, light.points.y - hitpoint.y, light.points.z - hitpoint.z);
@@ -42,8 +39,8 @@ pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<
 pub fn calculate_raytracer_plane(y: usize, cam: Camera, s: Plane, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>, light: Ligths) {
     // let light = AmbiantLight::create_ambiant_light(Point3D{x: 0.0, y: 0.0, z:0.0}, 0.0);
     for x in 0..cam.width as usize {
-        let r = cam.ray(x, y);
-        let hit = s.hits(r);
+        let mut r = cam.ray(x, y);
+        let hit = s.hits(&mut r);
         match hit {
             Some(hitpoint) => {
                 let hitpoint_to_light = Vector3D::create_vector(light.points.x - hitpoint.x, light.points.y - hitpoint.y, light.points.z - hitpoint.z);
@@ -62,7 +59,11 @@ pub fn calculate_raytracer_plane(y: usize, cam: Camera, s: Plane, pixels_shared:
 }
 
 fn main() {
-    let _scene: Scene = configparser("./scene.json".to_string());
+    match configparser("./scene.json".to_string()) {
+        Ok(scene) => println!("{:?}", scene.primitives),
+        Err(error) => eprintln!("{}", error),
+    }
+    // println!("{:?}", _scene.primitives);
     // let cam = Camera::new(_scene.camera.resolution.width, _scene.camera.resolution.height);
     // let plane = Plane::create_plane(Point3D {x: 0.0, y: -1.0, z: 0.0}, Vector3D { x: 0.0, y: 1.0, z: 0.0 }, Pixel { r: 255, g: 255, b: 255 });
     // let s = Sphere::create_sphere(Point3D{ x: _scene.primitives.spheres[0].position.x, y: _scene.primitives.spheres[0].position.y, z: _scene.primitives.spheres[0].position.z}, _scene.primitives.spheres[0].r);
