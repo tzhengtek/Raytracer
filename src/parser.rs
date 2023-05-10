@@ -92,7 +92,7 @@ pub struct Resolution {
     pub height: i32,
 }
 
-pub fn configparser(input: String) -> Result<Scene, String> {
+pub fn configparser(input: &String) -> Result<Scene, String> {
     let file = fs::read_to_string(input).expect("Couldn't read file");
     match serde_json::from_str(&file.to_string()) {
         Ok(scene) => Ok(scene),

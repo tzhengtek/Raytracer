@@ -75,7 +75,7 @@ pub fn calculate_raytracer_plane(y: usize, cam: Camera, s: Plane, pixels_shared:
     }
 }
 
-fn display_scene(scene: Scene, params: Parameters) {
+fn display_scene(scene: &Scene, params: Parameters) {
     let cam = Camera::new(scene.camera.resolution.width, scene.camera.resolution.height);
     // let s = Sphere::create_sphere(Point3D{ x: scene.primitives.spheres[0].position.x, y: scene.primitives.spheres[0].position.y, z: scene.primitives.spheres[0].position.z}, scene.primitives.spheres[0].r);
     let s = Sphere::create_sphere(Point3D { x: 0.0, y: 0.0, z: 10.0 }, 5.0, Pixel { r: 255, g: 0, b: 0 });
@@ -116,7 +116,7 @@ pub fn display_thread(cam: Camera, pixels: Arc<Mutex<Vec<Vec<Pixel>>>>) -> std::
     handle
 }
 
-pub fn raytracer_threads(scene: Scene, s: Sphere, cam: Camera, pixels: Arc<Mutex<Vec<Vec<Pixel>>>>, threads: i32) -> Vec<std::thread::JoinHandle<()>> {
+pub fn raytracer_threads(scene: &Scene, s: Sphere, cam: Camera, pixels: Arc<Mutex<Vec<Vec<Pixel>>>>, threads: i32) -> Vec<std::thread::JoinHandle<()>> {
     let mut handles = vec![];
     for t in 0..threads {
         let pixels_shared = Arc::clone(&pixels);
@@ -165,30 +165,30 @@ pub fn get_params() -> Result<Parameters, ParameterError> {
 }
 
 pub fn init_raytracer(params: Parameters) {
-    match configparser(params.file) {
+    match configparser(&params.file) {
         Ok(scene) => {
-            // display_scene(scene, params) ICI <==============================
-            let cam = Camera::new(scene.camera.resolution.width, scene.camera.resolution.height);
-            // let s = Sphere::create_sphere(Point3D{ x: scene.primitives.spheres[0].position.x, y: scene.primitives.spheres[0].position.y, z: scene.primitives.spheres[0].position.z}, scene.primitives.spheres[0].r);
-            let s = Sphere::create_sphere(Point3D { x: 0.0, y: 0.0, z: 10.0 }, 5.0, Pixel { r: 255, g: 0, b: 0 });
-            let pixels = Arc::new(Mutex::new(init_pixels(cam.width, cam.height)));
-            let nb_threads = scene.threads as i32;
-            let mut threads = nb_threads;
-            let mut handle_display = None;
-            if params.display {
-                handle_display = Some(display_thread(cam, Arc::clone(&pixels)));
-                threads -= 1;
-            }
-            let handles = raytracer_threads(scene, s, cam, Arc::clone(&pixels), threads);
-            for h in handles {
-                h.join().unwrap();
-            }
-            print_ppm_header(cam.width, cam.height);
-            print_pixels((*pixels).lock().unwrap());
-            std::mem::drop(pixels);
-            if handle_display.is_some() {
-                handle_display.unwrap().join().unwrap();
-            }
+            display_scene(&scene, params);
+            // let cam = Camera::new(scene.camera.resolution.width, scene.camera.resolution.height);
+            // // let s = Sphere::create_sphere(Point3D{ x: scene.primitives.spheres[0].position.x, y: scene.primitives.spheres[0].position.y, z: scene.primitives.spheres[0].position.z}, scene.primitives.spheres[0].r);
+            // let s = Sphere::create_sphere(Point3D { x: 0.0, y: 0.0, z: 10.0 }, 5.0, Pixel { r: 255, g: 0, b: 0 });
+            // let pixels = Arc::new(Mutex::new(init_pixels(cam.width, cam.height)));
+            // let nb_threads = scene.threads as i32;
+            // let mut threads = nb_threads;
+            // let mut handle_display = None;
+            // if params.display {
+            //     handle_display = Some(display_thread(cam, Arc::clone(&pixels)));
+            //     threads -= 1;
+            // }
+            // let handles = raytracer_threads(&scene, s, cam, Arc::clone(&pixels), threads);
+            // for h in handles {
+            //     h.join().unwrap();
+            // }
+            // print_ppm_header(cam.width, cam.height);
+            // print_pixels((*pixels).lock().unwrap());
+            // std::mem::drop(pixels);
+            // if handle_display.is_some() {
+            //     handle_display.unwrap().join().unwrap();
+            // }
         },
         Err(error) => eprintln!("{}", error),
     }
