@@ -13,7 +13,11 @@ use std::fs;
 pub struct Scene {
     pub camera: ConfCamera,
     pub primitives: Primitive,
+
+    pub threads: u16
+
     pub lights: Vec<Ligths>,
+
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
