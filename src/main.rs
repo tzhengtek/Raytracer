@@ -14,6 +14,7 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::thread;
 use raytracer::display::*;
+use std::process::ExitCode;
 
 #[derive(Clone)]
 pub struct Parameters {
@@ -164,7 +165,7 @@ pub fn get_params() -> Result<Parameters, ParameterError> {
     Ok(params)
 }
 
-pub fn init_raytracer(params: Parameters) {
+pub fn init_raytracer(params: Parameters) -> ExitCode {
     match configparser(params.file) {
         Ok(scene) => {
             // display_scene(scene, params) ICI <==============================
@@ -189,8 +190,12 @@ pub fn init_raytracer(params: Parameters) {
             if handle_display.is_some() {
                 handle_display.unwrap().join().unwrap();
             }
+            ExitCode::SUCCESS
         },
-        Err(error) => eprintln!("{}", error),
+        Err(error) => {
+            eprintln!("{}", error);
+            return ExitCode::from(84);
+        }
     }
 }
 
@@ -201,20 +206,27 @@ pub fn print_help() {
     println!("\t\t-d\tdisplay raytracer in real time");
 }
 
-fn main() {
+fn main() -> ExitCode {
     let params = get_params();
     match params {
         Ok(p) => {
             if p.help {
                 print_help();
+                ExitCode::SUCCESS
             } else {
-                init_raytracer(p);
+                init_raytracer(p)
             }
         },
         Err(err) => {
             match err {
-                ParameterError::TooManyParameters => { eprintln!("Too many parameters"); },
-                ParameterError::NoFileGiven => { eprintln!("No scene file was given"); },
+                ParameterError::TooManyParameters => {
+                    eprintln!("Too many parameters");
+                    ExitCode::from(84)
+                },
+                ParameterError::NoFileGiven => {
+                    eprintln!("No scene file was given");
+                    ExitCode::from(84)
+                },
             }
         }
     }
