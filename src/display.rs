@@ -55,15 +55,16 @@ impl Renderer {
                     _ => {}
                 }
             }
-            let pix = self.pixels.lock().unwrap();
+            let tmp = self.pixels.lock().unwrap();
+            let pix = tmp.clone();
+            std::mem::drop(tmp);
             for y in 0..pix.len() {
                 for x in 0..pix[y].len() {
                     let color = pix[y][x];
                     self.canvas.set_draw_color(Color::RGB(color.r, color.g, color.b));
-                    self.canvas.fill_rect(Rect::new(x as i32, y as i32, 1, 1));
+                    self.canvas.fill_rect(Rect::new(x as i32, y as i32, 1, 1))?;
                 }
             }
-            std::mem::drop(pix);
             self.canvas.present();
         }
         Ok(())
