@@ -25,8 +25,6 @@ pub struct Renderer {
     canvas: Canvas<Window>,
 }
 
-// fn draw_pixel()
-
 impl Renderer {
     pub fn new(cam: Camera, pixels: Arc<Mutex<Vec<Vec<Pixel>>>>) -> Result<Renderer, Box<dyn error::Error>> {
         let sdl_context = sdl2::init()?;
@@ -55,22 +53,23 @@ impl Renderer {
                     _ => {}
                 }
             }
-            let tmp = self.pixels.lock().unwrap();
-            let pix = tmp.clone();
-            std::mem::drop(tmp);
-            for y in 0..pix.len() {
-                for x in 0..pix[y].len() {
-                    let color = pix[y][x];
-                    self.canvas.set_draw_color(Color::RGB(color.r, color.g, color.b));
-                    self.canvas.fill_rect(Rect::new(x as i32, y as i32, 1, 1))?;
-                }
-            }
+            self = self.display()?;
             self.canvas.present();
         }
         Ok(())
     }
 
-    // fn display(mut self) -> Self {
-    //     self
-    // }
+    fn display(mut self) -> Result<Self, String> {
+        let tmp = self.pixels.lock().unwrap();
+        let pix = tmp.clone();
+        std::mem::drop(tmp);
+        for y in 0..pix.len() {
+            for x in 0..pix[y].len() {
+                let color = pix[y][x];
+                self.canvas.set_draw_color(Color::RGB(color.r, color.g, color.b));
+                self.canvas.fill_rect(Rect::new(x as i32, y as i32, 1, 1))?;
+            }
+        }
+        Ok(self)
+    }
 }

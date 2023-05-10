@@ -3,7 +3,7 @@
     {
         "resolution":
             {
-                "width": 1920, "height": 1080
+                "width": 1280, "height": 720
             },
         "position":
             {
@@ -58,6 +58,8 @@
             "z": 0.0
         },
         "directional": true
-    }
+    },
+
+    "threads": 8
 }
 

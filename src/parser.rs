@@ -14,6 +14,7 @@ pub struct Scene {
     pub camera: ConfCamera,
     pub primitives: Primitive,
     pub lights: Ligths,
+    pub threads: u16
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy)]
