@@ -5,6 +5,7 @@
 // lib
 //
 
+pub mod lights;
 pub mod factory;
 pub mod primitives;
 pub mod camera;
