@@ -7,12 +7,14 @@
 
 use raytracer::raytracer::*;
 use raytracer::math::*;
+use raytracer::render;
 use raytracer::render::*;
 use raytracer::parser::*;
 use raytracer::camera::*;
 use std::thread;
 use std::sync::Arc;
 use std::sync::Mutex;
+use raytracer::display::*;
 
 pub fn init_pixels(width: i16, height: i16) -> Vec<Vec<Pixel>> {
     vec![std::iter::repeat(Pixel { r: 0, g: 0, b:0 }).take(width as usize).collect(); height as usize]
@@ -46,15 +48,23 @@ fn main() {
     let pixels = Arc::new(Mutex::new(init_pixels(1920, 1080)));
     let nb_threads = 8;
     let mut handles = vec![];
-    for t in 0..nb_threads {
+    let pixels_disp = Arc::clone(&pixels);
+    let handle_display = thread::spawn(move || {
+        let renderer = Renderer::new(cam, pixels_disp);
+        match renderer {
+            Ok(r) => { r.run(); },
+            Err(_) => eprintln!("Renderer Error")
+        }
+    });
+    for t in 0..(nb_threads - 1) {
         let pixels_shared = Arc::clone(&pixels);
         let handle = thread::spawn( move || {
-            let start = (cam.height / nb_threads) * t;
+            let start = (cam.height / (nb_threads - 1)) * t;
             let end;
-            if t == nb_threads - 1 {
-                end = (cam.height / nb_threads) * (t + 1) + cam.height % nb_threads;
+            if t == (nb_threads - 1) - 1 {
+                end = (cam.height / (nb_threads - 1)) * (t + 1) + cam.height % (nb_threads - 1);
             } else {
-                end = (cam.height / nb_threads) * (t + 1);
+                end = (cam.height / (nb_threads - 1)) * (t + 1);
             }
             for y in start..end {
                 calculate_raytracer(y as usize, cam, s, pixels_shared.clone(), _scene.lights);
@@ -67,4 +77,6 @@ fn main() {
     }
     print_ppm_header(1920, 1080);
     print_pixels((*pixels).lock().unwrap());
+    std::mem::drop(pixels);
+    handle_display.join().unwrap();
 }
