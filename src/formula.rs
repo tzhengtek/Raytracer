@@ -21,3 +21,4 @@ pub fn quadratic_solve(a: f64, b: f64, c: f64) -> Option<f64> {
         if x0 < x1 { Some(x0) } else { Some(x1) }
     }
 }
+

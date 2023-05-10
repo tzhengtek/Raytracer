@@ -20,6 +20,13 @@ pub struct Sphere {
     pub radius: f64,
 }
 
+#[derive(Copy, Clone, Default)]
+pub struct Plane {
+    pub origin: math::Point3D,
+    pub normal: math::Vector3D,
+    pub color: Pixel,
+}
+
 pub struct AmbiantLight {
     pub position:math::Point3D,
     pub intensity: f64,
@@ -33,8 +40,35 @@ pub struct Pixel {
 }
 
 impl Ray {
-    pub fn create_ray(origin: math::Point3D, direction: math::Vector3D) -> Self {
-        Self { origin: origin, direction: direction }
+    pub fn create_ray(_origin: math::Point3D, _direction: math::Vector3D) -> Self {
+        Self { origin: _origin, direction: _direction }
+    }
+}
+
+impl Plane {
+    pub fn create_plane(_origin: math::Point3D, _normal: math::Vector3D, _color: Pixel) -> Self {
+        Self {origin: _origin, normal: _normal, color: _color}
+    }
+
+    pub fn hits(&self, mut _ray: Ray) -> Option<math::Point3D> {
+            _ray.direction = _ray.direction.normalize();
+        let _normal = self.normal;
+        let dot_result = _ray.direction.dot_product(_normal);
+        if dot_result.abs() > 0.0 {
+            let diff = self.origin - _ray.origin;
+            let k = diff.dot_product(_normal) / dot_result;
+            if k > 0.0 {
+                return Some(math::Point3D::create_point(
+                    _ray.origin.x + _ray.direction.x * k,
+                    _ray.origin.y + _ray.direction.y * k,
+                    _ray.origin.z + _ray.direction.z * k));
+            }
+        }
+        return None;
+    }
+
+    pub fn get_normal(self, _hitpoint: math::Point3D) -> math::Vector3D {
+        self.normal
     }
 }
 

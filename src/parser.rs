@@ -6,7 +6,7 @@
 //
 
 use serde::{Deserialize, Serialize};
-use crate::math::Point3D;
+use crate::math::{Point3D, Vector3D};
 use std::fs;
 
 #[derive(Serialize, Deserialize, Debug)]
@@ -39,8 +39,8 @@ pub struct ConfSphere {
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct ConfPlane {
-    pub axis: String,
-    pub position: f32,
+    pub origin: Point3D,
+    pub normal: Vector3D,
     pub color: Color,
 }
 
