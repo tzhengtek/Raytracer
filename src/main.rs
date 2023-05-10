@@ -5,17 +5,17 @@
 // main
 //
 
-use raytracer::raytracer::*;
 use raytracer::math::*;
-use raytracer::render;
 use raytracer::render::*;
 use raytracer::parser::*;
 use raytracer::camera::*;
-use std::thread;
+use raytracer::primitives::{Pixel, Plane, Sphere, Primitive};
 use std::sync::Arc;
 use std::sync::Mutex;
+use std::thread;
 use raytracer::display::*;
 
+#[derive(Clone)]
 pub struct Parameters {
     file: String,
     display: bool,
@@ -35,8 +35,8 @@ pub fn init_pixels(width: i32, height: i32) -> Vec<Vec<Pixel>> {
 pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>, light: &Ligths) {
     // let light = AmbiantLight::create_ambiant_light(Point3D{x: 0.0, y: 0.0, z:0.0}, 0.0);
     for x in 0..cam.width as usize {
-        let r = cam.ray(x, y);
-        let hit = s.hits(r);
+        let mut r = cam.ray(x, y);
+        let hit = s.hits(&mut r);
         match hit {
             Some(hitpoint) => {
                 let hitpoint_to_light = Vector3D::create_vector(light.point.x - hitpoint.x, light.point.y - hitpoint.y, light.point.z - hitpoint.z);
@@ -50,6 +50,52 @@ pub fn calculate_raytracer(y: usize, cam: Camera, s: Sphere, pixels_shared: Arc<
                 (*pixel)[y][x] = Pixel { r: 0, g: 0, b: 0 };
             }
         }
+    }
+}
+
+pub fn calculate_raytracer_plane(y: usize, cam: Camera, s: Plane, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>, light: Ligths) {
+    // let light = AmbiantLight::create_ambiant_light(Point3D{x: 0.0, y: 0.0, z:0.0}, 0.0);
+    for x in 0..cam.width as usize {
+        let mut r = cam.ray(x, y);
+        let hit = s.hits(&mut r);
+        match hit {
+            Some(hitpoint) => {
+                let hitpoint_to_light = Vector3D::create_vector(light.point.x - hitpoint.x, light.point.y - hitpoint.y, light.point.z - hitpoint.z);
+                let angle = hitpoint_to_light.get_incidence_angle(s.get_normal(hitpoint));
+                let intensity: f64 = 1.0 - ((angle / 90.0) * (1.0 - light.ambient));
+                // let intensity = 1.0;
+                let mut pixel = pixels_shared.lock().unwrap();
+                (*pixel)[y][x] = Pixel { r: (255.0 * intensity) as u8, g: 0, b: 0 };
+            },
+            None => {
+                let mut pixel = pixels_shared.lock().unwrap();
+                (*pixel)[y][x] = Pixel { r: 0, g: 0, b: 0 };
+            }
+        }
+    }
+}
+
+fn display_scene(scene: Scene, params: Parameters) {
+    let cam = Camera::new(scene.camera.resolution.width, scene.camera.resolution.height);
+    // let s = Sphere::create_sphere(Point3D{ x: scene.primitives.spheres[0].position.x, y: scene.primitives.spheres[0].position.y, z: scene.primitives.spheres[0].position.z}, scene.primitives.spheres[0].r);
+    let s = Sphere::create_sphere(Point3D { x: 0.0, y: 0.0, z: 10.0 }, 5.0, Pixel { r: 255, g: 0, b: 0 });
+    let pixels = Arc::new(Mutex::new(init_pixels(cam.width, cam.height)));
+    let nb_threads = scene.threads as i32;
+    let mut threads = nb_threads;
+    let mut handle_display = None;
+    if params.display {
+        handle_display = Some(display_thread(cam, Arc::clone(&pixels)));
+        threads -= 1;
+    }
+    let handles = raytracer_threads(scene, s, cam, Arc::clone(&pixels), threads);
+    for h in handles {
+        h.join().unwrap();
+    }
+    print_ppm_header(cam.width, cam.height);
+    print_pixels((*pixels).lock().unwrap());
+    std::mem::drop(pixels);
+    if handle_display.is_some() {
+        handle_display.unwrap().join().unwrap();
     }
 }
 
@@ -74,7 +120,7 @@ pub fn raytracer_threads(scene: Scene, s: Sphere, cam: Camera, pixels: Arc<Mutex
     let mut handles = vec![];
     for t in 0..threads {
         let pixels_shared = Arc::clone(&pixels);
-        let lights = _scene.lights.clone();
+        let lights = scene.lights.clone();
         let handle = thread::spawn( move || {
             let start = (cam.height / threads) * t;
             let end;
@@ -84,8 +130,10 @@ pub fn raytracer_threads(scene: Scene, s: Sphere, cam: Camera, pixels: Arc<Mutex
                 end = (cam.height / threads) * (t + 1);
             }
             for y in start..end {
+                // calculate_raytracer(y as usize, cam, s, pixels_shared.clone(), scene.lights);
+                // calculate_raytracer_plane(y as usize, cam, plane, pixels_shared.clone(), scene.lights);
 
-                calculate_raytracer(y as usize, cam, s, pixels_shared.clone(), &lights[0]);
+                calculate_raytracer(y as usize, cam, s, pixels_shared.clone(), &lights);
             }
         });
         handles.push(handle);
@@ -117,26 +165,32 @@ pub fn get_params() -> Result<Parameters, ParameterError> {
 }
 
 pub fn init_raytracer(params: Parameters) {
-    let _scene: Scene = configparser(params.file);
-    let cam = Camera::new(_scene.camera.resolution.width, _scene.camera.resolution.height);
-    let s = Sphere::create_sphere(Point3D{ x: _scene.primitives.spheres[0].position.x, y: _scene.primitives.spheres[0].position.y, z: _scene.primitives.spheres[0].position.z}, _scene.primitives.spheres[0].r);
-    let pixels = Arc::new(Mutex::new(init_pixels(cam.width, cam.height)));
-    let nb_threads = _scene.threads as i32;
-    let mut threads = nb_threads;
-    let mut handle_display = None;
-    if params.display {
-        handle_display = Some(display_thread(cam, Arc::clone(&pixels)));
-        threads -= 1;
-    }
-    let handles = raytracer_threads(_scene, s, cam, Arc::clone(&pixels), threads);
-    for h in handles {
-        h.join().unwrap();
-    }
-    print_ppm_header(cam.width, cam.height);
-    print_pixels((*pixels).lock().unwrap());
-    std::mem::drop(pixels);
-    if handle_display.is_some() {
-        handle_display.unwrap().join().unwrap();
+    match configparser(params.file) {
+        Ok(scene) => {
+            // display_scene(scene, params) ICI <==============================
+            let cam = Camera::new(scene.camera.resolution.width, scene.camera.resolution.height);
+            // let s = Sphere::create_sphere(Point3D{ x: scene.primitives.spheres[0].position.x, y: scene.primitives.spheres[0].position.y, z: scene.primitives.spheres[0].position.z}, scene.primitives.spheres[0].r);
+            let s = Sphere::create_sphere(Point3D { x: 0.0, y: 0.0, z: 10.0 }, 5.0, Pixel { r: 255, g: 0, b: 0 });
+            let pixels = Arc::new(Mutex::new(init_pixels(cam.width, cam.height)));
+            let nb_threads = scene.threads as i32;
+            let mut threads = nb_threads;
+            let mut handle_display = None;
+            if params.display {
+                handle_display = Some(display_thread(cam, Arc::clone(&pixels)));
+                threads -= 1;
+            }
+            let handles = raytracer_threads(scene, s, cam, Arc::clone(&pixels), threads);
+            for h in handles {
+                h.join().unwrap();
+            }
+            print_ppm_header(cam.width, cam.height);
+            print_pixels((*pixels).lock().unwrap());
+            std::mem::drop(pixels);
+            if handle_display.is_some() {
+                handle_display.unwrap().join().unwrap();
+            }
+        },
+        Err(error) => eprintln!("{}", error),
     }
 }
 

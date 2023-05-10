@@ -5,6 +5,8 @@
 // lib
 //
 
+pub mod factory;
+pub mod primitives;
 pub mod camera;
 pub mod math;
 pub mod formula;

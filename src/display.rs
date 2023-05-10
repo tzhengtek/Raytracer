@@ -17,7 +17,7 @@ use std::error;
 use std::sync::Arc;
 use std::sync::Mutex;
 use crate::camera::*;
-use crate::raytracer::Pixel;
+use crate::primitives::Pixel;
 
 pub struct Renderer {
     pixels: Arc<Mutex<Vec<Vec<Pixel>>>>,
