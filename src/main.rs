@@ -16,6 +16,18 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use raytracer::display::*;
 
+pub struct Parameters {
+    file: String,
+    display: bool,
+    help: bool,
+}
+
+#[derive(PartialEq, Debug)]
+pub enum ParameterError {
+    TooManyParameters,
+    NoFileGiven
+}
+
 pub fn init_pixels(width: i32, height: i32) -> Vec<Vec<Pixel>> {
     vec![std::iter::repeat(Pixel { r: 0, g: 0, b:0 }).take(width as usize).collect(); height as usize]
 }
@@ -79,17 +91,38 @@ pub fn raytracer_threads(scene: Scene, s: Sphere, cam: Camera, pixels: Arc<Mutex
     handles
 }
 
-fn main() {
-    // let args: Vec<String> = std::env::args().collect();
-    let _scene: Scene = configparser("./scene.json".to_string());
+pub fn get_params() -> Result<Parameters, ParameterError> {
+    let args: Vec<String> = std::env::args().collect();
+    let mut params = Parameters { file: "".to_string(), display: false, help: false};
+    let mut count = 0;
+    args.iter().for_each(|str| {
+        if str == "-d" {
+            params.display = true;
+        } else if str == "--help" {
+            params.help = true;
+        } else if str.contains(".json") {
+            params.file = (*str).clone();
+            count += 1;
+        }
+    });
+    if count > 1 {
+        return Err(ParameterError::TooManyParameters)
+    }
+    if count == 0 {
+        return Err(ParameterError::NoFileGiven)
+    }
+    Ok(params)
+}
+
+pub fn init_raytracer(params: Parameters) {
+    let _scene: Scene = configparser(params.file);
     let cam = Camera::new(_scene.camera.resolution.width, _scene.camera.resolution.height);
     let s = Sphere::create_sphere(Point3D{ x: _scene.primitives.spheres[0].position.x, y: _scene.primitives.spheres[0].position.y, z: _scene.primitives.spheres[0].position.z}, _scene.primitives.spheres[0].r);
     let pixels = Arc::new(Mutex::new(init_pixels(cam.width, cam.height)));
     let nb_threads = _scene.threads as i32;
     let mut threads = nb_threads;
-    let display = true;
     let mut handle_display = None;
-    if display {
+    if params.display {
         handle_display = Some(display_thread(cam, Arc::clone(&pixels)));
         threads -= 1;
     }
@@ -102,5 +135,31 @@ fn main() {
     std::mem::drop(pixels);
     if handle_display.is_some() {
         handle_display.unwrap().join().unwrap();
+    }
+}
+
+pub fn print_help() {
+    println!("USAGE: ./raytracer <SCENE_FILE> [OPTION]\n");
+    println!("\tSCENE_FILE: scene configuration");
+    println!("\tOPTION:");
+    println!("\t\t-d\tdisplay raytracer in real time");
+}
+
+fn main() {
+    let params = get_params();
+    match params {
+        Ok(p) => {
+            if p.help {
+                print_help();
+            } else {
+                init_raytracer(p);
+            }
+        },
+        Err(err) => {
+            match err {
+                ParameterError::TooManyParameters => { eprintln!("Too many parameters"); },
+                ParameterError::NoFileGiven => { eprintln!("No scene file was given"); },
+            }
+        }
     }
 }
