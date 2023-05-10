@@ -24,6 +24,10 @@ pub struct Sphere {
 }
 
 pub struct AmbiantLight {
+    pub intensity: f64,
+}
+
+pub struct PointLight {
     pub position:math::Point3D,
     pub intensity: f64,
 }
@@ -80,7 +84,13 @@ impl Sphere {
 }
 
 impl AmbiantLight {
-    pub fn create_ambiant_light(origin: math::Point3D, intensity: f64) -> Self {
+    pub fn create_ambiant_light(intensity: f64) -> Self {
+        Self { intensity: intensity }
+    }
+}
+
+impl PointLight {
+    pub fn create_point_light(origin: math::Point3D, intensity: f64) -> Self {
         Self { position: origin, intensity: intensity }
     }
 }
