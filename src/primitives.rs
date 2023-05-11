@@ -33,9 +33,10 @@ pub struct Plane {
     pub color: Pixel,
 }
 
-pub trait Primitive {
-    fn hits(self, _ray: &mut Ray) -> Option<Point3D>;
-    fn get_normal(self, hitpoint: Point3D) -> Vector3D;
+pub trait Primitive: Sync + Send {
+    fn hits(&self, _ray: &mut Ray) -> Option<Point3D>;
+    fn get_normal(&self, hitpoint: Point3D) -> Vector3D;
+    fn get_color(&self) -> Pixel;
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result;
 }
 
@@ -56,14 +57,18 @@ impl Primitive for Plane {
         write!(f, "{:?}\n", self)
     }
 
-    fn hits(self, _ray: &mut Ray) -> Option<Point3D> {
-            _ray.direction = _ray.direction.normalize();
+    fn get_color(&self) -> Pixel {
+        self.color
+    }
+
+    fn hits(&self, _ray: &mut Ray) -> Option<Point3D> {
+        _ray.direction = _ray.direction.normalize();
         let _normal = self.normal;
         let dot_result = _ray.direction.dot_product(_normal);
-        if dot_result.abs() > (1.0 as f64).powf(-6.0) {
+        if dot_result.abs() > (10.0 as f64).powf(-6.0) {
             let diff = self.origin - _ray.origin;
             let k = diff.dot_product(_normal) / dot_result;
-            if k > (1.0 as f64).powf(-6.0) {
+            if k > (10.0 as f64).powf(-6.0) {
                 return Some(Point3D::create_point(
                     _ray.origin.x + _ray.direction.x * k,
                     _ray.origin.y + _ray.direction.y * k,
@@ -73,7 +78,7 @@ impl Primitive for Plane {
         return None;
     }
 
-    fn get_normal(self, _hitpoint: Point3D) -> Vector3D {
+    fn get_normal(&self, _hitpoint: Point3D) -> Vector3D {
         self.normal
     }
 }
@@ -82,7 +87,12 @@ impl Primitive for Sphere {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         write!(f, "{:?}\n", self)
     }
-    fn hits(self, _ray: &mut Ray) -> Option<Point3D> {
+
+    fn get_color(&self) -> Pixel {
+        self.color
+    }
+
+    fn hits(&self, _ray: &mut Ray) -> Option<Point3D> {
         let _origin = Vector3D::create_vector(_ray.origin.x, _ray.origin.y, _ray.origin.z);
         let _center = Vector3D::create_vector(self.center.x, self.center.y, self.center.z);
         let _dist = _origin - _center;
@@ -102,7 +112,7 @@ impl Primitive for Sphere {
         }
     }
 
-    fn get_normal(self, hitpoint:Point3D) -> Vector3D {
+    fn get_normal(&self, hitpoint:Point3D) -> Vector3D {
         (hitpoint - self.center).normalize()
     }
 }

@@ -24,7 +24,7 @@ impl Point3D {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Copy, Clone, Default)]
+#[derive(Serialize, Deserialize, Copy, Clone, Default, Debug)]
 pub struct Vector3D {
     pub x: f64,
     pub y: f64,

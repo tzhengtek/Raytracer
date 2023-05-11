@@ -15,13 +15,13 @@ use crate::primitives::Primitive;
 use std::collections::HashMap;
 use std::fs;
 
-fn parse_primitives<'de, D>(deserializer: D) -> Result<Vec<Box<dyn Primitive>>, D::Error>
+fn parse_primitives<'de, D>(deserializer: D) -> Result<Vec<Box<dyn Primitive + Sync + Send>>, D::Error>
 where
     D: Deserializer<'de>
 {
     let primitives: HashMap<String, Vec<serde_json::value::Value>> = Deserialize::deserialize(deserializer)?;
     let factory = Factory::new();
-    let mut result: Vec<Box<dyn Primitive>> = Vec::new();
+    let mut result: Vec<Box<dyn Primitive + Send + Sync>> = Vec::new();
     for (name, value) in &primitives {
         for object in value {
             match factory.create_primitives(name, object.clone()) {
@@ -33,13 +33,13 @@ where
     Ok(result)
 }
 
-fn parse_lights<'de, D>(deserializer: D) -> Result<Vec<Box<dyn Lights>>, D::Error>
+fn parse_lights<'de, D>(deserializer: D) -> Result<Vec<Box<dyn Lights + Sync + Send>>, D::Error>
 where
     D: Deserializer<'de>
 {
     let primitives: HashMap<String, Vec<serde_json::value::Value>> = Deserialize::deserialize(deserializer)?;
     let factory = Factory::new();
-    let mut result: Vec<Box<dyn Lights>> = Vec::new();
+    let mut result: Vec<Box<dyn Lights + Sync + Send>> = Vec::new();
     for (name, value) in &primitives {
         for object in value {
             match factory.create_lights(name, object.clone()) {
@@ -52,13 +52,15 @@ where
 }
 
 
-#[derive(Deserialize, Debug)]
+#[derive(Deserialize)]
 pub struct Scene {
     pub camera: ConfCamera,
     #[serde(deserialize_with = "parse_primitives")]
-    pub primitives: Vec<Box<dyn Primitive>>,
+    pub primitives: Vec<Box<dyn Primitive + Sync + Send>>,
     #[serde(deserialize_with = "parse_lights")]
-    pub lights: Vec<Box<dyn Lights>>,
+    pub lights: Vec<Box<dyn Lights + Sync + Send>>,
+    pub ambient: f64,
+    pub diffuse: f64,
     pub threads: u16,
 }
 

@@ -5,6 +5,7 @@
 // lib
 //
 
+pub mod parameter;
 pub mod lights;
 pub mod factory;
 pub mod primitives;

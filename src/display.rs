@@ -16,8 +16,14 @@ use sdl2::pixels::Color;
 use std::error;
 use std::sync::Arc;
 use std::sync::Mutex;
+use std::thread;
 use crate::camera::*;
+use crate::parameter::Parameters;
+use crate::parser::Scene;
 use crate::primitives::Pixel;
+use crate::raytracer::raytracer_threads;
+use crate::render::print_pixels;
+use crate::render::print_ppm_header;
 
 pub struct Renderer {
     pixels: Arc<Mutex<Vec<Vec<Pixel>>>>,
@@ -72,4 +78,47 @@ impl Renderer {
         }
         Ok(self)
     }
+}
+
+fn init_pixels(width: i32, height: i32) -> Vec<Vec<Pixel>> {
+    vec![std::iter::repeat(Pixel { r: 0, g: 0, b:0 }).take(width as usize).collect(); height as usize]
+}
+
+pub fn display_scene(scene: Scene, params: Parameters) {
+    let cam = Camera::create_camera(scene.camera.resolution.width, scene.camera.resolution.height, scene.camera.position, scene.camera.rotation, scene.camera.fov);
+    let pixels = Arc::new(Mutex::new(init_pixels(cam.width, cam.height)));
+    let nb_threads = scene.threads as i32;
+    let mut threads = nb_threads;
+    let mut handle_display = None;
+    if params.display {
+        handle_display = Some(display_thread(cam, Arc::clone(&pixels)));
+        threads -= 1;
+    }
+    let handles = raytracer_threads(scene, cam, Arc::clone(&pixels), threads);
+    for h in handles {
+        h.join().unwrap();
+    }
+    print_ppm_header(cam.width, cam.height);
+    print_pixels((*pixels).lock().unwrap());
+    std::mem::drop(pixels);
+    if handle_display.is_some() {
+        handle_display.unwrap().join().unwrap();
+    }
+}
+
+pub fn display_thread(cam: Camera, pixels: Arc<Mutex<Vec<Vec<Pixel>>>>) -> std::thread::JoinHandle<()> {
+    let handle = thread::spawn(move || {
+        let renderer = Renderer::new(cam, pixels);
+        match renderer {
+            Ok(r) => {
+                let ret = r.run();
+                match ret {
+                    Ok(_) => {},
+                    Err(_) => eprintln!("Rendering Error")
+                }
+            },
+            Err(_) => eprintln!("Renderer initialisation Error")
+        }
+    });
+    handle
 }

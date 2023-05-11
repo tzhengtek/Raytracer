@@ -8,8 +8,8 @@
 use std::collections::HashMap;
 use crate::{primitives::{Plane, Primitive, Sphere}, lights::{Lights, Point, Directionnal}};
 
-type CreatePrimitive = fn(serde_json::value::Value) -> Result<Box<dyn Primitive>, String>;
-type CreateLight = fn(serde_json::value::Value) -> Result<Box<dyn Lights>, String>;
+type CreatePrimitive = fn(serde_json::value::Value) -> Result<Box<dyn Primitive + Sync + Send>, String>;
+type CreateLight = fn(serde_json::value::Value) -> Result<Box<dyn Lights + Sync + Send>, String>;
 pub struct Factory {
     pub primitives_factory: HashMap<String, CreatePrimitive>,
     pub lights_factory: HashMap<String, CreateLight>
@@ -26,42 +26,42 @@ impl Factory {
         factory
     }
 
-    pub fn create_primitives(&self, name: &String, value: serde_json::value::Value) -> Result<Box<dyn Primitive>, String> {
+    pub fn create_primitives(&self, name: &String, value: serde_json::value::Value) -> Result<Box<dyn Primitive + Sync + Send>, String> {
         match self.primitives_factory.get(name) {
             Some(function) => function(value),
             None => Err(format!("Primitive doesn't exist {}", name)),
         }
     }
 
-    pub fn create_lights(&self, name: &String, value: serde_json::value::Value) -> Result<Box<dyn Lights>, String> {
+    pub fn create_lights(&self, name: &String, value: serde_json::value::Value) -> Result<Box<dyn Lights + Sync + Send>, String> {
         match self.lights_factory.get(name) {
             Some(function) => function(value),
             None => Err(format!("Lights doesn't exist {}", name)),
         }
     }
 
-    fn create_sphere(value: serde_json::value::Value) -> Result<Box<dyn Primitive>, String> {
+    fn create_sphere(value: serde_json::value::Value) -> Result<Box<dyn Primitive + Sync + Send>, String> {
         match serde_json::from_value::<Sphere>(value) {
             Ok(object) => Ok(Box::new(object)),
             Err(error) => Err(error.to_string()),
         }
     }
 
-    fn create_plane(value: serde_json::value::Value) -> Result<Box<dyn Primitive>, String> {
+    fn create_plane(value: serde_json::value::Value) -> Result<Box<dyn Primitive + Sync + Send>, String> {
         match serde_json::from_value::<Plane>(value) {
             Ok(object) => Ok(Box::new(object)),
             Err(error) => Err(error.to_string()),
         }
     }
 
-    fn create_point_lights(value: serde_json::value::Value) -> Result<Box<dyn Lights>, String> {
+    fn create_point_lights(value: serde_json::value::Value) -> Result<Box<dyn Lights + Sync + Send>, String> {
         match serde_json::from_value::<Point>(value) {
             Ok(object) => Ok(Box::new(object)),
             Err(error) => Err(error.to_string()),
         }
     }
 
-    fn create_directionnal_lights(value: serde_json::value::Value) -> Result<Box<dyn Lights>, String> {
+    fn create_directionnal_lights(value: serde_json::value::Value) -> Result<Box<dyn Lights + Sync + Send>, String> {
         match serde_json::from_value::<Directionnal>(value) {
             Ok(object) => Ok(Box::new(object)),
             Err(error) => Err(error.to_string()),

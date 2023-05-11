@@ -11,7 +11,9 @@ use crate::primitives::Pixel;
 use crate::math::{Point3D, Vector3D};
 
 pub trait Lights {
-    fn to_remove(self);
+    fn get_light_origin(&self) -> Option<Point3D>;
+    fn get_light_direction(&self) -> Option<Vector3D>;
+    fn get_light_color(&self) -> Pixel;
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result;
 }
 
@@ -30,7 +32,6 @@ impl fmt::Debug for dyn Lights {
 pub struct Point {
     pub origin: Point3D,
     pub color: Pixel,
-    pub ambient: f64
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize, Debug)]
@@ -40,7 +41,17 @@ pub struct Directionnal {
 }
 
 impl Lights for Directionnal {
-    fn to_remove(self) {}
+    fn get_light_origin(&self) -> Option<Point3D> {
+        None
+    }
+
+    fn get_light_direction(&self) -> Option<Vector3D> {
+        Some(self.direction)
+    }
+
+    fn get_light_color(&self) -> Pixel {
+        self.color
+    }
 
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         write!(f, "{:?}\n", self)
@@ -49,8 +60,17 @@ impl Lights for Directionnal {
 }
 
 impl Lights for Point {
-    fn to_remove(self) {}
+    fn get_light_origin(&self) -> Option<Point3D> {
+        Some(self.origin)
+    }
 
+    fn get_light_direction(&self) -> Option<Vector3D> {
+        None
+    }
+
+    fn get_light_color(&self) -> Pixel {
+        self.color
+    }
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         write!(f, "{:?}\n", self)
     }
