@@ -76,7 +76,7 @@
     {
         "points": [{
             "diffuse": 0.0,
-            "ambient": 0.2,
+            "ambient": 0.1,
             "origin":
             {
                 "x": 0.0,
@@ -95,7 +95,7 @@
             "ambient": 0.2,
             "direction":
             {
-                "x": 0.0,
+                "x": 1.0,
                 "y": 0.0,
                 "z": 0.0
             },

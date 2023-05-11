@@ -124,7 +124,7 @@ pub fn raytracer_threads(scene: &Scene, s: Sphere, cam: Camera, pixels: Arc<Mute
     for t in 0..threads {
         let pixels_shared = Arc::clone(&pixels);
         // let lights = scene.lights.clone();
-        let lights: Point = Point { origin: Point3D { x: 0.0, y: 0.0, z: 0.0 }, color: Pixel { r: 255, g: 255, b: 255 }, ambient: 1.0 };
+        let lights: Point = Point { origin: Point3D { x: 0.0, y: 5.0, z: 6.5 }, color: Pixel { r: 255, g: 255, b: 255 }, ambient: 0.3 };
         let handle = thread::spawn( move || {
             let start = (cam.height / threads) * t;
             let end;

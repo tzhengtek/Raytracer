@@ -103,7 +103,7 @@ pub struct Dir {
 pub struct ConfCamera {
     pub resolution: Resolution,
     pub position: Point3D,
-    pub rotation: Vector3D,
+    pub rotation: crate::math::Vector3D,
     pub fov: f32
 }
 

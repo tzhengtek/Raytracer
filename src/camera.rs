@@ -36,9 +36,9 @@ impl Camera {
         let dist = (self.height as f64 / 2.0) / ((PI / 180.0) * (self.fov as f64 * 0.5)).tan();
         let mut dir = self.direction.normalize() * dist;
         dir += math::Vector3D {
-            x: x as f64 - self.width as f64 / 2.0 + self.origin.x as f64,
-            y: self.height as f64 / 2.0 - y as f64 + self.origin.y as f64,
-            z: 0.0 + self.origin.z as f64
+            x: x as f64 - self.width as f64 / 2.0,
+            y: self.height as f64 / 2.0 - y as f64,
+            z: 0.0
         };
         Ray::create_ray(self.origin, dir)
     }
