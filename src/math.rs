@@ -8,6 +8,8 @@
 use serde::{Deserialize, Serialize};
 use std::{ops, f64::consts::PI};
 
+use crate::raytracer::Pixel;
+
 #[derive(Serialize, Deserialize, Debug, Copy, Clone, Default)]
 pub struct Point3D {
     pub x: f64,
@@ -54,6 +56,10 @@ impl Vector3D {
         let dot_result = self.dot_product(_rhs);
         let norm_result = self.length() * _rhs.length();
         return ((dot_result / norm_result).acos()) * 180.0/PI;
+    }
+    pub fn reflect(self, _rhs: Vector3D) -> Vector3D {
+        let normal = _rhs.normalize();
+        2.0 * (self.dot_product(normal)) * normal - self
     }
 }
 
@@ -184,5 +190,37 @@ impl ops::Sub<Point3D> for Vector3D {
 
     fn sub(self, _rhs: Point3D) -> Point3D {
         Point3D {x: self.x - _rhs.x, y: self.y - _rhs.y, z: self.z - _rhs.z}
+    }
+}
+
+impl ops::MulAssign<f64> for Pixel {
+    fn mul_assign(&mut self, _rhs: f64) {
+        *self = Self {
+            r: (self.r as f64 * _rhs) as u8,
+            g: (self.g as f64 * _rhs) as u8,
+            b: (self.b as f64 * _rhs) as u8,
+        };
+    }
+}
+
+impl ops::Mul<Pixel> for f64 {
+    type Output = Pixel;
+    fn mul(self, _rhs: Pixel) -> Pixel {
+        Pixel {
+            r: (_rhs.r as f64 * self) as u8,
+            g: (_rhs.g as f64 * self) as u8,
+            b: (_rhs.b as f64 * self) as u8,
+        }
+    }
+}
+
+impl ops::Add<Pixel> for Pixel {
+    type Output = Pixel;
+    fn add(self, _rhs: Pixel) -> Pixel {
+        Pixel {
+            r: (self.r as u16 + _rhs.r as u16).clamp(0, 255) as u8,
+            g: (self.g as u16 + _rhs.g as u16).clamp(0, 255) as u8,
+            b: (self.b as u16 + _rhs.b as u16).clamp(0, 255) as u8
+        }
     }
 }
