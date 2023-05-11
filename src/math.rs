@@ -8,7 +8,7 @@
 use serde::{Deserialize, Serialize};
 use std::{ops, f64::consts::PI};
 
-use crate::raytracer::Pixel;
+use crate::primitives::Pixel;
 
 #[derive(Serialize, Deserialize, Debug, Copy, Clone, Default)]
 pub struct Point3D {
@@ -26,7 +26,7 @@ impl Point3D {
     }
 }
 
-#[derive(Copy, Clone, Default)]
+#[derive(Serialize, Deserialize, Copy, Clone, Default, Debug)]
 pub struct Vector3D {
     pub x: f64,
     pub y: f64,

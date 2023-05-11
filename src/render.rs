@@ -7,8 +7,8 @@
 
 use std::fs::File;
 use std::io::Write;
-use crate::raytracer::Pixel;
 use std::sync::MutexGuard;
+use crate::primitives::Pixel;
 
 pub fn print_pixels(pixels: MutexGuard<Vec<Vec<Pixel>>>) {
     let lock = std::io::stdout().lock();

@@ -3,7 +3,7 @@
     {
         "resolution":
             {
-                "width": 15360, "height": 8640
+                "width": 1920, "height": 1080
             },
         "position":
             {
@@ -11,53 +11,109 @@
             },
         "rotation":
             {
-                "x": 0, "y": 0, "z": 0
+                "x": 0, "y": 0, "z": 1
             },
-        "fov": 72.0
+        "fov": 90.0
     },
 
     "primitives":
     {
         "spheres": [
             {
-                "position":
+                "center":
                 {
                     "x": 0.0,
                     "y": 0.0,
                     "z": 10.0
                 },
-                "r": 5,
+                "radius": 5,
+                "color":
+                {
+                    "r": 255,
+                    "g": 0,
+                    "b": 0
+                }
+            },
+            {
+                "center":
+                {
+                    "x": 3.0,
+                    "y": 0.0,
+                    "z": 10.0
+                },
+                "radius": 3,
                 "color":
                 {
                     "r": 0,
                     "g": 0,
-                    "b": 0
+                    "b": 255
                 }
             }
-            ],
+        ],
         "planes": [{
-            "axis": "Z",
-            "position": -20,
+            "origin":
+            {
+                "x": 0.0,
+                "y": -10.0,
+                "z": 0.0
+            },
+            "normal":
+            {
+                "x": 0.0,
+                "y": 0.5,
+                "z": 0.0
+            },
             "color":
             {
-                "r": 255,
+                "r": 0,
                 "g": 255,
-                "b": 255
+                "b": 0
             }
         }]
     },
 
     "lights":
     {
-        "ambient": 0.5,
-        "diffuse": 0.6,
-        "points":
+        "points": [{
+            "origin":
+            {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "diffuse":
+            {
+                "color":
+                {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255
+                },
+                "intensity": 1.0
+            },
+            "specular":
+            {
+                "color":
+                {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255
+                },
+                "intensity": 1.0
+            }
+        }]
+    },
+    "ambient":
+    {
+        "color":
         {
-            "x": 0.0,
-            "y": 0.0,
-            "z": 0.0
+            "r": 255,
+            "g": 255,
+            "b": 255
         },
-        "directional": true
-    }
+        "intensity": 0.2
+    },
+    "threads": 8
+
 }
 
