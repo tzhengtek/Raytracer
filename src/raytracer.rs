@@ -20,6 +20,11 @@ pub struct Sphere {
     pub radius: Option<f64>,
 }
 
+#[derive(Copy, Clone, Default, Debug)]
+pub struct SpherBuilder {
+    sphere: Sphere,
+}
+
 pub struct AmbiantLight {
     pub position:math::Point3D,
     pub intensity: f64,
@@ -66,6 +71,32 @@ impl Sphere {
     pub fn get_normal(self, hitpoint:math::Point3D) -> math::Vector3D {
         let center = self.center.unwrap_or_else(|| panic!("Sphere center not set!"));
         (hitpoint - center).normalize()
+    }
+
+    fn new() -> Self {
+        Self {
+            center: None,
+            radius: None,
+        }
+    }
+}
+
+impl SpherBuilder {
+    fn new() -> Self {
+        Self {
+            sphere: Sphere::new(),
+        }
+    }
+    fn buiildradius(mut self, radius: f64) -> Self {
+        self.sphere.radius = Some(radius);
+        self
+    }
+    fn buildcenter(mut self, center: math::Point3D) -> Self {
+        self.sphere.center = Some(center);
+        self
+    }
+    fn build(self) -> Sphere {
+        self.sphere
     }
 }
 
