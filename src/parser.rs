@@ -12,7 +12,6 @@ use crate::factory::Factory;
 use crate::lights::LightAttribute;
 use crate::lights::Lights;
 use crate::math::Point3D;
-use crate::primitives::Pixel;
 use crate::primitives::Primitive;
 use std::collections::HashMap;
 use std::fs;
@@ -52,7 +51,6 @@ where
     };
     Ok(result)
 }
-
 
 #[derive(Deserialize)]
 pub struct Scene {
