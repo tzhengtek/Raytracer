@@ -7,8 +7,8 @@
 
 use std::fs::File;
 use std::io::Write;
-use crate::raytracer::Pixel;
 use std::sync::MutexGuard;
+use crate::primitives::Pixel;
 
 pub fn print_pixels(pixels: MutexGuard<Vec<Vec<Pixel>>>) {
     let lock = std::io::stdout().lock();
@@ -25,7 +25,7 @@ pub fn print_pixels(pixels: MutexGuard<Vec<Vec<Pixel>>>) {
     }
 }
 
-pub fn print_ppm_header(width:i16, height:i16) {
+pub fn print_ppm_header(width:i32, height:i32) {
     println!("P3\n{} {}\n255", width, height);
 }
 
@@ -37,7 +37,7 @@ pub fn write_pixel(mut file: &File, pixel: Pixel) {
     }
 }
 
-pub fn write_ppm_header(mut file:File, width:i16, height:i16) -> File {
+pub fn write_ppm_header(mut file:File, width:i32, height:i32) -> File {
     let result = writeln!(file, "P3\n{} {}\n255", width, height);
     match result {
         Ok(()) => return file,
@@ -45,7 +45,7 @@ pub fn write_ppm_header(mut file:File, width:i16, height:i16) -> File {
     }
 }
 
-pub fn create_ppm(width:i16, height:i16) -> File {
+pub fn create_ppm(width:i32, height:i32) -> File {
     let result = File::create("test6.ppm");
     match result {
         Ok(file) => return write_ppm_header(file, width, height),

@@ -15,9 +15,13 @@ pub fn quadratic_solve(a: f64, b: f64, c: f64) -> Option<f64> {
     }
     let x0 = (-b - discriminant.sqrt()) / (2.0 * a);
     let x1 = (-b + discriminant.sqrt()) / (2.0 * a);
+    if x0 < 0.0 && x1 < 0.0 {
+        return None;
+    }
     if x0 < 0.0 || x1 < 0.0 {
         if x0 < 0.0 { Some(x1) } else { Some(x0) }
     } else {
         if x0 < x1 { Some(x0) } else { Some(x1) }
     }
 }
+

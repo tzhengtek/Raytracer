@@ -5,8 +5,17 @@
 // raytracer
 //
 
-use crate::math;
-use crate::formula;
+use std::process::ExitCode;
+use std::sync::{Arc, Mutex};
+use std::thread;
+use crate::camera::Camera;
+use crate::display::display_scene;
+use crate::lights::{Lights, LightAttribute};
+use crate::math::{self, Vector3D};
+use crate::math::Point3D;
+use crate::parameter::Parameters;
+use crate::parser::{Scene, configparser};
+use crate::primitives::{Primitive, Pixel};
 
 #[derive(Copy, Clone, Default)]
 pub struct Ray {
@@ -14,94 +23,119 @@ pub struct Ray {
     pub direction: math::Vector3D
 }
 
-#[derive(Copy, Clone, Default, Debug)]
-pub struct Sphere {
-    pub center: Option<math::Point3D>,
-    pub radius: Option<f64>,
-}
-
-#[derive(Copy, Clone, Default, Debug)]
-pub struct SpherBuilder {
-    sphere: Sphere,
-}
-
-pub struct AmbiantLight {
-    pub position:math::Point3D,
-    pub intensity: f64,
-}
-
-#[derive(Copy, Clone, Default)]
-pub struct Pixel {
-    pub r: u8,
-    pub g: u8,
-    pub b: u8
-}
-
 impl Ray {
-    pub fn create_ray(origin: math::Point3D, direction: math::Vector3D) -> Self {
-        Self { origin: origin, direction: direction }
+    pub fn create_ray(_origin: math::Point3D, _direction: math::Vector3D) -> Self {
+        Self { origin: _origin, direction: _direction }
     }
 }
 
-impl Sphere {
-    pub fn create_sphere(center: math::Point3D, radius: f64) -> Self {
-        Self { center: Some(center), radius: Some(radius) }
+fn calculate_hitpoint(x: usize, y: usize, cam: Camera, hit: Option<Point3D>, object: Option<&Box<dyn Primitive + Send + Sync>>, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>, lights: &Vec<Box<dyn Lights + Send + Sync>>, ambiant: LightAttribute) {
+    match hit {
+        Some(hitpoint) => {
+            let object_color = object.unwrap().get_color();
+            let mut color = Pixel {r: object_color.r, g: object_color.g, b: object_color.b};
+            color =  ambiant.intensity * color + ambiant.intensity * ambiant.color;
+            for light in lights {
+                let hitpoint_to_light;
+                match light.get_light_direction() {
+                    Some(direction) => {
+                        hitpoint_to_light = direction;
+                    },
+                    None => {
+                        let light_origin = light.get_light_origin().unwrap();
+                        hitpoint_to_light = Vector3D::create_vector(light_origin.x - hitpoint.x, light_origin.y - hitpoint.y, light_origin.z - hitpoint.z);
+                        let normalized_hitpoint_to_light = hitpoint_to_light.normalize();
+                        let light_diffuse = light.get_light_diffuse();
+                        let light_specular = light.get_light_specular();
+                        let normal: Vector3D = object.unwrap().get_normal(hitpoint);
+                        let normalized_normal = normal.normalize();
+                        let lambertian = f64::max(normalized_hitpoint_to_light.dot_product(normalized_normal), 0.0);
+                        let mut specular = 0.0;
+                        if lambertian > 0.0 {
+                            let reflect = normalized_hitpoint_to_light.reflect(normalized_normal);
+                            let hitpoint_to_cam = Vector3D {
+                                x: cam.origin.x - hitpoint.x,
+                                y: cam.origin.y - hitpoint.y,
+                                z: cam.origin.z - hitpoint.z,
+                            };
+                            let specular_angle = f64::max(reflect.normalize().dot_product(hitpoint_to_cam.normalize()), 0.0);
+                            specular = f64::powf(specular_angle, object.unwrap().get_shininess());
+                        }
+                        color = color + light_diffuse.intensity * lambertian * light_diffuse.color + light_specular.intensity * specular * light_specular.color;
+                    }
+                }
+            }
+            let mut pixel = pixels_shared.lock().unwrap();
+            (*pixel)[y][x] = color;
+        },
+        None => {
+            let mut pixel = pixels_shared.lock().unwrap();
+            (*pixel)[y][x] = Pixel { r: 0, g: 0, b: 0 };
+        }
     }
+}
 
-    pub fn hits(self, mut _ray: Ray) -> Option<math::Point3D> {
-        let _origin = math::Vector3D::create_vector(_ray.origin.x, _ray.origin.y, _ray.origin.z);
-        let _center = math::Vector3D::create_vector(self.center?.x, self.center?.y, self.center?.z);
-        let _dist = _origin - _center;
-        _ray.direction = _ray.direction.normalize();
-        let _a = _ray.direction.dot_product(_ray.direction);
-        let _b = 2.0 * (_ray.direction.dot_product(_dist));
-        let _c = (_dist).dot_product(_dist) - self.radius?.powf(2.0);
-        let result = formula::quadratic_solve(_a, _b, _c);
-        match result {
-            None => None,
-            Some(k) => {
-                Some(math::Point3D::create_point(
-                    _ray.origin.x + _ray.direction.x * k,
-                    _ray.origin.y + _ray.direction.y * k,
-                    _ray.origin.z + _ray.direction.z * k))
+pub fn calculate_raytracer(y: usize, cam: Camera, primitives: &Vec<Box<dyn Primitive + Send + Sync>>, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>, lights: &Vec<Box<dyn Lights + Send + Sync>>, ambiant: LightAttribute) {
+    // let light = AmbiantLight::create_ambiant_light(Point3D{x: 0.0, y: 0.0, z:0.0}, 0.0);
+    for x in 0..cam.width as usize {
+        let mut r = cam.ray(x, y);
+        let mut hit = None;
+        let mut object: Option<&Box<dyn Primitive + Send + Sync>> = None;
+        for primitive in primitives {
+            let tmp = primitive.hits(&mut r);
+            match tmp {
+                Some(hitpoint) => {
+                    if hit.is_none() {
+                        hit = tmp;
+                        object = Some(primitive);
+                    } else if hitpoint.distance(cam.origin) < hit.unwrap().distance(cam.origin) {
+                        hit =  tmp;
+                        object = Some(primitive);
+                    }
                 },
+                None => {}
+            }
         }
-    }
-
-    pub fn get_normal(self, hitpoint:math::Point3D) -> math::Vector3D {
-        let center = self.center.unwrap_or_else(|| panic!("Sphere center not set!"));
-        (hitpoint - center).normalize()
-    }
-
-    fn new() -> Self {
-        Self {
-            center: None,
-            radius: None,
-        }
+        calculate_hitpoint(x, y, cam, hit, object, pixels_shared.clone(), lights, ambiant);
     }
 }
 
-impl SpherBuilder {
-    fn new() -> Self {
-        Self {
-            sphere: Sphere::new(),
-        }
+pub fn raytracer_threads(scene: Scene, cam: Camera, pixels: Arc<Mutex<Vec<Vec<Pixel>>>>, threads: i32) -> Vec<std::thread::JoinHandle<()>> {
+    let mut handles = vec![];
+    let thread_scene = Arc::new(scene);
+    for t in 0..threads {
+        let pixels_shared = Arc::clone(&pixels);
+        let scene_shared = Arc::clone(&thread_scene);
+        let handle = thread::spawn( move || {
+            let start = (cam.height / threads) * t;
+            let end;
+            if t == threads - 1 {
+                end = (cam.height / threads) * (t + 1) + cam.height % threads;
+            } else {
+                end = (cam.height / threads) * (t + 1);
+            }
+            for y in start..end {
+                calculate_raytracer(y as usize, cam,
+                                    &scene_shared.primitives,
+                                    pixels_shared.clone(),
+                                    &scene_shared.lights,
+                                    scene_shared.ambient);
+            }
+        });
+        handles.push(handle);
     }
-    fn buiildradius(mut self, radius: f64) -> Self {
-        self.sphere.radius = Some(radius);
-        self
-    }
-    fn buildcenter(mut self, center: math::Point3D) -> Self {
-        self.sphere.center = Some(center);
-        self
-    }
-    fn build(self) -> Sphere {
-        self.sphere
-    }
+    handles
 }
 
-impl AmbiantLight {
-    pub fn create_ambiant_light(origin: math::Point3D, intensity: f64) -> Self {
-        Self { position: origin, intensity: intensity }
+pub fn init_raytracer(params: Parameters) -> ExitCode {
+    match configparser(&params.file) {
+        Ok(scene) => {
+            display_scene(scene, params);
+            ExitCode::SUCCESS
+        },
+        Err(error) => {
+            eprintln!("{}", error);
+            return ExitCode::from(84);
+        }
     }
 }
