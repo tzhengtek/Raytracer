@@ -11,52 +11,50 @@
             },
         "rotation":
             {
-                "x": 0, "y": 0, "z": 1
+                "x": 0, "y": 0, "z": 0
             },
         "fov": 90.0
     },
 
     "primitives":
     {
-        "spheres": [
+        "spheres": [{
+            "center":
             {
-                "center":
-                {
-                    "x": 0.0,
-                    "y": 0.0,
-                    "z": 10.0
-                },
-                "radius": 5,
-                "color":
-                {
-                    "r": 255,
-                    "g": 0,
-                    "b": 0
-                },
-                "shininess": 25.0
+                "x": -5.0,
+                "y": 0.0,
+                "z": 10.0
             },
+            "radius": 5,
+            "color":
             {
-                "center":
-                {
-                    "x": 3.0,
-                    "y": 0.0,
-                    "z": 10.0
-                },
-                "radius": 3,
-                "color":
-                {
-                    "r": 0,
-                    "g": 0,
-                    "b": 255
-                },
-                "shininess": 128.0
-            }
-        ],
+                "r": 255,
+                "g": 0,
+                "b": 0
+            },
+            "shininess": 128.0
+        },
+        {
+            "center":
+            {
+                "x": 5.0,
+                "y": 0.0,
+                "z": 10.0
+            },
+            "radius": 5,
+            "color":
+            {
+                "r": 0,
+                "g": 0,
+                "b": 255
+            },
+            "shininess": 128.0
+        }],
         "planes": [{
             "origin":
             {
                 "x": 0.0,
-                "y": -10.0,
+                "y": -2.0,
                 "z": 0.0
             },
             "normal":
@@ -74,15 +72,14 @@
             "shininess": 128.0
         }]
     },
-
     "lights":
     {
         "points": [{
             "origin":
             {
-                "x": -3.0,
-                "y": 3.0,
-                "z": 3.0
+                "x": 10,
+                "y": 10,
+                "z": 2
             },
             "diffuse":
             {
@@ -92,7 +89,7 @@
                     "g": 255,
                     "b": 255
                 },
-                "intensity": 0.2
+                "intensity": 0.5
             },
             "specular":
             {
@@ -102,7 +99,25 @@
                     "g": 255,
                     "b": 255
                 },
-                "intensity": 0.2
+                "intensity": 0.5
+            }
+        }],
+        "directionals": [{
+            "direction":
+            {
+                "x": 10,
+                "y": -10,
+                "z": 0
+            },
+            "diffuse":
+            {
+                "color":
+                {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255
+                },
+                "intensity": 0.5
             }
         }]
     },
@@ -114,9 +129,7 @@
             "g": 0,
             "b": 0
         },
-        "intensity": 0.4
+        "intensity": 0.5
     },
-    "threads": 8
-
+    "threads": 16
 }
-
