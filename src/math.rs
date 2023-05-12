@@ -22,7 +22,7 @@ impl Point3D {
         Self { x: x, y: y, z:z }
     }
     pub fn distance(self, _rhs: Point3D) -> f64 {
-        (self.x.powf(2.0) + self.y.powf(2.0) + self.z.powf(2.0)).sqrt()
+        ((self.x - _rhs.x).powf(2.0) + (self.y - _rhs.y).powf(2.0) + (self.z - _rhs.z).powf(2.0)).sqrt()
     }
 }
 
@@ -210,6 +210,17 @@ impl ops::Mul<Pixel> for f64 {
             r: (_rhs.r as f64 * self) as u8,
             g: (_rhs.g as f64 * self) as u8,
             b: (_rhs.b as f64 * self) as u8,
+        }
+    }
+}
+
+impl ops::Div<f64> for Pixel {
+    type Output = Pixel;
+    fn div(self, _rhs: f64) -> Pixel {
+        Pixel {
+            r: (self.r as f64 / _rhs) as u8,
+            g: (self.g as f64 / _rhs) as u8,
+            b: (self.b as f64 / _rhs) as u8,
         }
     }
 }
