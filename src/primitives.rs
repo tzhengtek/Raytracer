@@ -23,7 +23,8 @@ pub struct Pixel {
 pub struct Sphere {
     pub center: Point3D,
     pub radius: f64,
-    pub color: Pixel
+    pub color: Pixel,
+    pub shininess: f64,
 }
 
 #[derive(Serialize, Deserialize, Copy, Clone, Default, Debug)]
@@ -31,18 +32,20 @@ pub struct Plane {
     pub origin: Point3D,
     pub normal: Vector3D,
     pub color: Pixel,
+    pub shininess: f64,
 }
 
 pub trait Primitive: Sync + Send {
     fn hits(&self, _ray: &mut Ray) -> Option<Point3D>;
     fn get_normal(&self, hitpoint: Point3D) -> Vector3D;
     fn get_color(&self) -> Pixel;
+    fn get_shininess(&self) -> f64;
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result;
 }
 
 impl Sphere {
-    pub fn create_sphere(_origin: Point3D, _radius: f64, _color: Pixel) -> Self {
-        Self { center: _origin, radius: _radius, color: _color }
+    pub fn create_sphere(_origin: Point3D, _radius: f64, _color: Pixel, shininess: f64) -> Self {
+        Self { center: _origin, radius: _radius, color: _color, shininess: shininess }
     }
 }
 
@@ -81,6 +84,10 @@ impl Primitive for Plane {
     fn get_normal(&self, _hitpoint: Point3D) -> Vector3D {
         self.normal
     }
+
+    fn get_shininess(&self) -> f64 {
+        self.shininess
+    }
 }
 
 impl Primitive for Sphere {
@@ -114,5 +121,9 @@ impl Primitive for Sphere {
 
     fn get_normal(&self, hitpoint:Point3D) -> Vector3D {
         (hitpoint - self.center).normalize()
+    }
+
+    fn get_shininess(&self) -> f64 {
+        self.shininess
     }
 }
