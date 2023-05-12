@@ -35,11 +35,6 @@ pub struct Plane {
     pub shininess: Option<f64>,
 }
 
-#[derive(Copy, Clone, Default, Debug)]
-pub struct SpherBuilder {
-    sphere: Sphere,
-}
-
 pub trait Primitive: Sync + Send {
     fn hits(&self, _ray: &mut Ray) -> Option<Point3D>;
     fn get_normal(&self, hitpoint: Point3D) -> Vector3D;
@@ -48,9 +43,102 @@ pub trait Primitive: Sync + Send {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result;
 }
 
+impl Pixel {
+    pub fn create_pixel(r: u8, g: u8, b: u8) -> Pixel {
+        Pixel { r, g, b }
+    }
+}
+
+pub trait GeometryBuilder<T> {
+    fn center(self, center: Point3D) -> Self;
+    fn radius(self, radius: f64) -> Self;
+    fn origin(self, origin: Point3D) -> Self;
+    fn normal(self, normal: Vector3D) -> Self;
+    fn color(self, color: Pixel) -> Self;
+    fn shininess(self, shininess: f64) -> Self;
+    fn build(self) -> T;
+}
+
+impl GeometryBuilder<Sphere> for Sphere {
+    fn center(mut self, center: Point3D) -> Self {
+        self.center = Some(center);
+        self
+    }
+
+    fn radius(mut self, radius: f64) -> Self {
+        self.radius = Some(radius);
+        self
+    }
+
+    fn color(mut self, color: Pixel) -> Self {
+        self.color = Some(color);
+        self
+    }
+
+    fn shininess(mut self, shininess: f64) -> Self {
+        self.shininess = Some(shininess);
+        self
+    }
+
+    fn normal(self, _normal: Vector3D) -> Self {
+        self
+    }
+
+    fn origin(self, _origin: Point3D) -> Self {
+        self
+    }
+
+    fn build(self) -> Sphere {
+        self
+    }
+}
+
+impl GeometryBuilder<Plane> for Plane {
+    fn origin(mut self, origin: Point3D) -> Self {
+        self.origin = Some(origin);
+        self
+    }
+
+    fn normal(mut self, normal: Vector3D) -> Self {
+        self.normal = Some(normal);
+        self
+    }
+
+    fn color(mut self, color: Pixel) -> Self {
+        self.color = Some(color);
+        self
+    }
+
+    fn shininess(mut self, shininess: f64) -> Self {
+        self.shininess = Some(shininess);
+        self
+    }
+
+    fn center(self, _center: Point3D) -> Self {
+        self
+    }
+
+    fn radius(self, _radius: f64) -> Self {
+        self
+    }
+
+    fn build(self) -> Plane {
+        self
+    }
+}
+
 impl Sphere {
     pub fn create_sphere(_origin: Point3D, _radius: f64, _color: Pixel, shininess: f64) -> Self {
         Self { center: Some(_origin), radius: Some(_radius), color: Some(_color), shininess: Some(shininess) }
+    }
+    pub fn new() -> Self {
+        Self { center: None, radius: None, color: None, shininess: None }
+    }
+}
+
+impl Plane {
+    pub fn new() -> Self {
+        Self { origin: None, normal: None, color: None, shininess: None }
     }
 }
 
