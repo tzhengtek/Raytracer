@@ -70,6 +70,30 @@
                 "b": 0
             },
             "shininess": 128.0
+        }],
+        "cylinders": [
+        {
+            "origin":
+            {
+                "x": 10.0,
+                "y": -2.0,
+                "z": 10.0
+            },
+            "direction":
+            {
+                "x": 0.0,
+                "y": 0.5,
+                "z": 0.0
+            },
+            "color":
+            {
+                "r": 0,
+                "g": 255,
+                "b": 0
+            },
+            "radius": 5.0,
+            "height": 2.0,
+            "shininess": 128.0
         }]
     },
     "lights":
