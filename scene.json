@@ -7,7 +7,7 @@
             },
         "position":
             {
-                "x": 0, "y": 0, "z": 0
+                "x": 0, "y": 0, "z": -5
             },
         "rotation":
             {
@@ -22,7 +22,7 @@
             "center":
             {
                 "x": -5.0,
-                "y": 0.0,
+                "y": 5.0,
                 "z": 10.0
             },
             "radius": 5,
@@ -48,7 +48,7 @@
                 "g": 0,
                 "b": 255
             },
-            "shininess": 128.0
+            "shininess": 25.0
         }],
         "planes": [{
             "origin":
@@ -105,9 +105,9 @@
         "directionals": [{
             "direction":
             {
-                "x": 10,
-                "y": -10,
-                "z": 0
+                "x": 5,
+                "y": -2,
+                "z": 1
             },
             "diffuse":
             {
