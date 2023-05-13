@@ -29,49 +29,107 @@ impl Ray {
     }
 }
 
-fn calculate_hitpoint(x: usize, y: usize, hit: Option<Point3D>, object: Option<&Box<dyn Primitive + Send + Sync>>, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>, lights: &Vec<Box<dyn Lights + Send + Sync>>, ambiant: LightAttribute) {
+fn pixel_mean(p1: Pixel, p2: Pixel) -> Pixel {
+    Pixel {
+        r: ((p1.r as u16 + p2.r as u16) as f64 / 2.0) as u8,
+        g: ((p1.g as u16 + p2.g as u16) as f64 / 2.0) as u8,
+        b: ((p1.b as u16 + p2.b as u16) as f64 / 2.0) as u8,
+    }
+}
+
+fn is_hit_to_point_light(primitives: &Vec<Box<dyn Primitive + Send + Sync>>, mut ray: Ray, light: &Box<dyn Lights + Send + Sync>) -> bool {
+    for primitive in primitives {
+        let tmp = primitive.hits(&mut ray);
+        match tmp {
+            Some(hitpoint) => {
+                if ray.origin.distance(light.get_light_origin().unwrap()) > ray.origin.distance(hitpoint) {
+                    return true;
+                }
+            }
+            None => {}
+        }
+    }
+    false
+}
+
+fn is_hit_to_directional_light(primitives: &Vec<Box<dyn Primitive + Send + Sync>>, mut ray: Ray) -> bool {
+    for primitive in primitives {
+        let tmp = primitive.hits(&mut ray);
+        match tmp {
+            Some(_) => {
+                return true;
+            }
+            None => {}
+        }
+    }
+    false
+}
+
+fn calculate_hitpoint(x: usize, y: usize, cam: Camera, hit: Option<Point3D>, object: Option<&Box<dyn Primitive + Send + Sync>>, pixels_shared: Arc<Mutex<Vec<Vec<Pixel>>>>, lights: &Vec<Box<dyn Lights + Send + Sync>>, ambiant: LightAttribute, primitives: &Vec<Box<dyn Primitive + Send + Sync>>) {
     match hit {
         Some(hitpoint) => {
-            let mut intensity: f64 = 0.0;
+            let object_color = object.unwrap().get_color();
+            let mut color = Pixel {r: object_color.r, g: object_color.g, b: object_color.b};
+            let mut count = 0;
+            color =  ambiant.intensity * color + ambiant.intensity * ambiant.color;
             for light in lights {
+                let mut tmp_color = Pixel {r: object_color.r, g: object_color.g, b: object_color.b};
                 let hitpoint_to_light;
                 match light.get_light_direction() {
                     Some(direction) => {
-                        hitpoint_to_light = direction;
+                        hitpoint_to_light = direction * -1.0;
+                        tmp_color = Pixel {r: object_color.r, g: object_color.g, b: object_color.b};
+                        tmp_color = ambiant.intensity * color + ambiant.intensity * ambiant.color;
+                        let normalized_hitpoint_to_light = hitpoint_to_light.normalize();
+
+                        let light_diffuse = light.get_light_diffuse();
+                        let normal: Vector3D = object.unwrap().get_normal(hitpoint);
+                        let normalized_normal = normal.normalize();
+                        let lambertian = f64::max(normalized_hitpoint_to_light.dot_product(normalized_normal), 0.0);
+                        tmp_color = tmp_color + light_diffuse.intensity * lambertian * pixel_mean(light_diffuse.color, object_color);
+                        let ray_to_light = Ray { origin: hitpoint + hitpoint_to_light.normalize() * 0.001, direction: normalized_hitpoint_to_light };
+                        if is_hit_to_directional_light(primitives, ray_to_light) {
+                            tmp_color = pixel_mean(tmp_color, Pixel {r: 0, g: 0, b: 0});
+                        }
                     },
                     None => {
-                        let point = light.get_light_origin();
-                        hitpoint_to_light = Vector3D::create_vector(point.unwrap().x - hitpoint.x, point.unwrap().y - hitpoint.y, point.unwrap().z - hitpoint.z);
-                        // let Ka = 1.0; A DEGAGER
-                        // let Kd = 1.0;
-                        // let Ks = 1.0;
-                        // let shininessVal = 128.0;
-                        // // Ambient
-                        // let ambientColor = Pixel {r: 52, g: 25, b: 0}; A DEGAGER
-                        // // Light
-                        // let diffuseColor = Pixel {r: 193, g: 83, b: 199};
-                        // let specularColor = Pixel {r: 255, g: 255, b: 255};
-                        // let normalInterp: Vector3D = s.get_normal(hitpoint);
-                        // let N = normalInterp.normalize();
-                        // let L = (pointLight.position - hitpoint).normalize();
-                        // let lambertian = f64::max(L.dot_product(N), 0.0);
-                        // let mut specular = 0.0;
-                        // if lambertian > 0.0 {
-                        //     let R = L.reflect(N);
-                        //     let V = Vector3D {
-                        //         x: cam.origin.x - hitpoint.x,
-                        //         y: cam.origin.y - hitpoint.y,
-                        //         z: cam.origin.z - hitpoint.z,
-                        //     };
-                        //     let specAngle = f64::max(R.normalize().dot_product(V.normalize()), 0.0);
-                        //     specular = f64::powf(specAngle, shininessVal);
-                    },
+                        tmp_color = Pixel {r: object_color.r, g: object_color.g, b: object_color.b};
+                        tmp_color = ambiant.intensity * color + ambiant.intensity * ambiant.color;
+                        let light_origin = light.get_light_origin().unwrap();
+                        hitpoint_to_light = Vector3D::create_vector(light_origin.x - hitpoint.x, light_origin.y - hitpoint.y, light_origin.z - hitpoint.z);
+                        let normalized_hitpoint_to_light = hitpoint_to_light.normalize();
+                        let light_diffuse = light.get_light_diffuse();
+                        let light_specular = light.get_light_specular().unwrap();
+                        let normal: Vector3D = object.unwrap().get_normal(hitpoint);
+                        let normalized_normal = normal.normalize();
+                        let lambertian = f64::max(normalized_hitpoint_to_light.dot_product(normalized_normal), 0.0);
+                        let mut specular = 0.0;
+                        if lambertian > 0.0 {
+                            let reflect = normalized_hitpoint_to_light.reflect(normalized_normal);
+                            let hitpoint_to_cam = Vector3D {
+                                x: cam.origin.x - hitpoint.x,
+                                y: cam.origin.y - hitpoint.y,
+                                z: cam.origin.z - hitpoint.z,
+                            };
+                            let specular_angle = f64::max(reflect.normalize().dot_product(hitpoint_to_cam.normalize()), 0.0);
+                            specular = f64::powf(specular_angle, object.unwrap().get_shininess());
+                        }
+                        tmp_color = tmp_color + light_diffuse.intensity * lambertian * pixel_mean(light_diffuse.color, object_color) + light_specular.intensity * specular * pixel_mean(light_specular.color, object_color);
+                        let ray_to_light = Ray { origin: hitpoint + hitpoint_to_light.normalize() * 0.001, direction: hitpoint_to_light.normalize() };
+                        if is_hit_to_point_light(primitives, ray_to_light, light) {
+                            tmp_color = pixel_mean(tmp_color, Pixel {r: 0, g: 0, b: 0});
+                        }
+                    }
                 }
-                let angle = hitpoint_to_light.get_incidence_angle(object.unwrap().get_normal(hitpoint));
-                intensity += 1.0 - ((angle / 90.0) * (1.0 - ambiant.intensity));
+                if count == 0 {
+                    color = tmp_color;
+                } else {
+                    color = pixel_mean(color, tmp_color);
+                }
+                count += 1;
             }
             let mut pixel = pixels_shared.lock().unwrap();
-            (*pixel)[y][x] = Pixel { r: (object.unwrap().get_color().r as f64 * intensity) as u8, g: (object.unwrap().get_color().g as f64 * intensity) as u8 , b: (object.unwrap().get_color().b as f64 * intensity) as u8};
+            (*pixel)[y][x] = color;
         },
         None => {
             let mut pixel = pixels_shared.lock().unwrap();
@@ -101,7 +159,7 @@ pub fn calculate_raytracer(y: usize, cam: Camera, primitives: &Vec<Box<dyn Primi
                 None => {}
             }
         }
-        calculate_hitpoint(x, y, hit, object, pixels_shared.clone(), lights, ambiant);
+        calculate_hitpoint(x, y, cam, hit, object, pixels_shared.clone(), lights, ambiant, primitives);
     }
 }
 

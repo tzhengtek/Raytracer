@@ -14,7 +14,7 @@ pub trait Lights {
     fn get_light_origin(&self) -> Option<Point3D>;
     fn get_light_direction(&self) -> Option<Vector3D>;
     fn get_light_diffuse(&self) -> LightAttribute;
-    fn get_light_specular(&self) -> LightAttribute;
+    fn get_light_specular(&self) -> Option<LightAttribute>;
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result;
 }
 
@@ -46,7 +46,6 @@ pub struct Point {
 pub struct Directionnal {
     pub direction: Vector3D,
     pub diffuse: LightAttribute,
-    pub specular: LightAttribute,
 }
 
 impl Lights for Directionnal {
@@ -62,8 +61,8 @@ impl Lights for Directionnal {
         self.diffuse
     }
 
-    fn get_light_specular(&self) -> LightAttribute {
-        self.specular
+    fn get_light_specular(&self) -> Option<LightAttribute> {
+        None
     }
 
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
@@ -84,8 +83,8 @@ impl Lights for Point {
         self.diffuse
     }
 
-    fn get_light_specular(&self) -> LightAttribute {
-        self.specular
+    fn get_light_specular(&self) -> Option<LightAttribute> {
+        Some(self.specular)
     }
 
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {

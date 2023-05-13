@@ -6,7 +6,7 @@
 //
 
 use std::collections::HashMap;
-use crate::{primitives::{Plane, Primitive, Sphere, Cylinder, Cone}, lights::{Lights, Point, Directionnal}};
+use crate::{primitives::{Plane, Primitive, Sphere, Cylinder}, lights::{Lights, Point, Directionnal}};
 
 type CreatePrimitive = fn(serde_json::value::Value) -> Result<Box<dyn Primitive + Sync + Send>, String>;
 type CreateLight = fn(serde_json::value::Value) -> Result<Box<dyn Lights + Sync + Send>, String>;
@@ -21,7 +21,6 @@ impl Factory {
         factory.primitives_factory.insert("spheres".to_string(), Factory::create_sphere);
         factory.primitives_factory.insert("planes".to_string(), Factory::create_plane);
         factory.primitives_factory.insert("cylinders".to_string(), Factory::create_cylinder);
-        factory.primitives_factory.insert("cones".to_string(), Factory::create_cone);
         factory.lights_factory.insert("points".to_string(), Factory::create_point_lights);
         factory.lights_factory.insert("directionals".to_string(), Factory::create_directionnal_lights);
         factory
@@ -57,13 +56,6 @@ impl Factory {
 
     fn create_cylinder(value: serde_json::value::Value) -> Result<Box<dyn Primitive + Sync + Send>, String> {
         match serde_json::from_value::<Cylinder>(value) {
-            Ok(object) => Ok(Box::new(object)),
-            Err(error) => Err(error.to_string()),
-        }
-    }
-
-    fn create_cone(value: serde_json::value::Value) -> Result<Box<dyn Primitive + Sync + Send>, String> {
-        match serde_json::from_value::<Cone>(value) {
             Ok(object) => Ok(Box::new(object)),
             Err(error) => Err(error.to_string()),
         }
