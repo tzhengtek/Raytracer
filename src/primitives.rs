@@ -21,18 +21,18 @@ pub struct Pixel {
 
 #[derive(Serialize, Deserialize, Copy, Clone, Default, Debug)]
 pub struct Sphere {
-    pub center: Point3D,
-    pub radius: f64,
-    pub color: Pixel,
-    pub shininess: f64,
+    pub center: Option<Point3D>,
+    pub radius: Option<f64>,
+    pub color: Option<Pixel>,
+    pub shininess: Option<f64>,
 }
 
 #[derive(Serialize, Deserialize, Copy, Clone, Default, Debug)]
 pub struct Plane {
-    pub origin: Point3D,
-    pub normal: Vector3D,
-    pub color: Pixel,
-    pub shininess: f64,
+    pub origin: Option<Point3D>,
+    pub normal: Option<Vector3D>,
+    pub color: Option<Pixel>,
+    pub shininess: Option<f64>,
 }
 
 pub trait Primitive: Sync + Send {
@@ -43,9 +43,102 @@ pub trait Primitive: Sync + Send {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result;
 }
 
+impl Pixel {
+    pub fn create_pixel(r: u8, g: u8, b: u8) -> Pixel {
+        Pixel { r, g, b }
+    }
+}
+
+pub trait GeometryBuilder<T> {
+    fn center(self, center: Point3D) -> Self;
+    fn radius(self, radius: f64) -> Self;
+    fn origin(self, origin: Point3D) -> Self;
+    fn normal(self, normal: Vector3D) -> Self;
+    fn color(self, color: Pixel) -> Self;
+    fn shininess(self, shininess: f64) -> Self;
+    fn build(self) -> T;
+}
+
+impl GeometryBuilder<Sphere> for Sphere {
+    fn center(mut self, center: Point3D) -> Self {
+        self.center = Some(center);
+        self
+    }
+
+    fn radius(mut self, radius: f64) -> Self {
+        self.radius = Some(radius);
+        self
+    }
+
+    fn color(mut self, color: Pixel) -> Self {
+        self.color = Some(color);
+        self
+    }
+
+    fn shininess(mut self, shininess: f64) -> Self {
+        self.shininess = Some(shininess);
+        self
+    }
+
+    fn normal(self, _normal: Vector3D) -> Self {
+        self
+    }
+
+    fn origin(self, _origin: Point3D) -> Self {
+        self
+    }
+
+    fn build(self) -> Sphere {
+        self
+    }
+}
+
+impl GeometryBuilder<Plane> for Plane {
+    fn origin(mut self, origin: Point3D) -> Self {
+        self.origin = Some(origin);
+        self
+    }
+
+    fn normal(mut self, normal: Vector3D) -> Self {
+        self.normal = Some(normal);
+        self
+    }
+
+    fn color(mut self, color: Pixel) -> Self {
+        self.color = Some(color);
+        self
+    }
+
+    fn shininess(mut self, shininess: f64) -> Self {
+        self.shininess = Some(shininess);
+        self
+    }
+
+    fn center(self, _center: Point3D) -> Self {
+        self
+    }
+
+    fn radius(self, _radius: f64) -> Self {
+        self
+    }
+
+    fn build(self) -> Plane {
+        self
+    }
+}
+
 impl Sphere {
     pub fn create_sphere(_origin: Point3D, _radius: f64, _color: Pixel, shininess: f64) -> Self {
-        Self { center: _origin, radius: _radius, color: _color, shininess: shininess }
+        Self { center: Some(_origin), radius: Some(_radius), color: Some(_color), shininess: Some(shininess) }
+    }
+    pub fn new() -> Self {
+        Self { center: None, radius: None, color: None, shininess: None }
+    }
+}
+
+impl Plane {
+    pub fn new() -> Self {
+        Self { origin: None, normal: None, color: None, shininess: None }
     }
 }
 
@@ -61,16 +154,16 @@ impl Primitive for Plane {
     }
 
     fn get_color(&self) -> Pixel {
-        self.color
+        self.color.unwrap()
     }
 
     fn hits(&self, _ray: &mut Ray) -> Option<Point3D> {
         _ray.direction = _ray.direction.normalize();
         let _normal = self.normal;
-        let dot_result = _ray.direction.dot_product(_normal);
+        let dot_result = _ray.direction.dot_product(_normal.unwrap());
         if dot_result.abs() > (10.0 as f64).powf(-6.0) {
-            let diff = self.origin - _ray.origin;
-            let k = diff.dot_product(_normal) / dot_result;
+            let diff = self.origin.unwrap() - _ray.origin;
+            let k = diff.dot_product(_normal.unwrap()) / dot_result;
             if k > (10.0 as f64).powf(-6.0) {
                 return Some(Point3D::create_point(
                     _ray.origin.x + _ray.direction.x * k,
@@ -82,11 +175,11 @@ impl Primitive for Plane {
     }
 
     fn get_normal(&self, _hitpoint: Point3D) -> Vector3D {
-        self.normal
+        self.normal.unwrap()
     }
 
     fn get_shininess(&self) -> f64 {
-        self.shininess
+        self.shininess.unwrap()
     }
 }
 
@@ -96,17 +189,17 @@ impl Primitive for Sphere {
     }
 
     fn get_color(&self) -> Pixel {
-        self.color
+        self.color.unwrap()
     }
 
     fn hits(&self, _ray: &mut Ray) -> Option<Point3D> {
         let _origin = Vector3D::create_vector(_ray.origin.x, _ray.origin.y, _ray.origin.z);
-        let _center = Vector3D::create_vector(self.center.x, self.center.y, self.center.z);
+        let _center = Vector3D::create_vector(self.center?.x, self.center?.y, self.center?.z);
         let _dist = _origin - _center;
         _ray.direction = _ray.direction.normalize();
         let _a = _ray.direction.dot_product(_ray.direction);
         let _b = 2.0 * (_ray.direction.dot_product(_dist));
-        let _c = (_dist).dot_product(_dist) - self.radius.powf(2.0);
+        let _c = (_dist).dot_product(_dist) - self.radius?.powf(2.0);
         let result = formula::quadratic_solve(_a, _b, _c);
         match result {
             None => None,
@@ -120,10 +213,10 @@ impl Primitive for Sphere {
     }
 
     fn get_normal(&self, hitpoint:Point3D) -> Vector3D {
-        (hitpoint - self.center).normalize()
+        (hitpoint - self.center.unwrap()).normalize()
     }
 
     fn get_shininess(&self) -> f64 {
-        self.shininess
+        self.shininess.unwrap()
     }
 }
