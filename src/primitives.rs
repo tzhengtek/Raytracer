@@ -35,6 +35,16 @@ pub struct Plane {
     pub shininess: Option<f64>,
 }
 
+#[derive(Serialize, Deserialize, Copy, Clone, Default, Debug)]
+pub struct Cylinder {
+    pub origin: Point3D,
+    pub direction: Vector3D,
+    pub radius: f64,
+    pub height: f64,
+    pub color: Pixel,
+    pub shininess: Option<f64>,
+}
+
 pub trait Primitive: Sync + Send {
     fn hits(&self, _ray: &mut Ray) -> Option<Point3D>;
     fn get_normal(&self, hitpoint: Point3D) -> Vector3D;
@@ -145,6 +155,41 @@ impl Plane {
 impl fmt::Debug for dyn Primitive {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         self.fmt(f)
+    }
+}
+
+impl Primitive for Cylinder {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{:?}\n", self)
+    }
+
+    fn get_color(&self) -> Pixel {
+        self.color
+    }
+
+    fn hits(&self, _ray: &mut Ray) -> Option<Point3D> {
+        let direction = _ray.direction.normalize();
+        let _a = direction.x.powf(2.0) + direction.z.powf(2.0);
+        let _b = 2.0 * ((_ray.origin.x - self.origin.x) * direction.x + (_ray.origin.z - self.origin.z) * direction.z);
+        let _c = (_ray.origin.x - self.origin.x).powf(2.0) + (_ray.origin.z - self.origin.z).powf(2.0) - self.radius.powf(2.0);
+        let result = formula::quadratic_solve(_a, _b, _c);
+        match result {
+            None => None,
+            Some(k) => {
+                Some(Point3D::create_point(
+                    _ray.origin.x + _ray.direction.x * k,
+                    _ray.origin.y + _ray.direction.y * k,
+                    _ray.origin.z + _ray.direction.z * k))
+                }
+        }
+    }
+
+    fn get_normal(&self, hitpoint: Point3D) -> Vector3D {
+        (hitpoint - self.origin).normalize()
+    }
+
+    fn get_shininess(&self) -> f64 {
+        self.shininess.unwrap()
     }
 }
 
