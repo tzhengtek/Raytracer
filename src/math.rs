@@ -33,6 +33,36 @@ pub struct Vector3D {
     pub z: f64,
 }
 
+#[derive(Serialize, Deserialize, Copy, Clone, Default, Debug)]
+pub struct Vectorbuilder {
+    vector: Vector3D,
+}
+
+impl Vectorbuilder {
+    pub fn new() -> Self {
+        Self { vector: Vector3D::create_vector(0.0, 0.0, 0.0) }
+    }
+
+    pub fn set_x(&mut self, x: f64) -> Self {
+        self.vector.x = x;
+        *self
+    }
+
+    pub fn set_y(&mut self, y: f64) -> Self {
+        self.vector.y = y;
+        *self
+    }
+
+    pub fn set_z(&mut self, z: f64) -> Self {
+        self.vector.z = z;
+        *self
+    }
+
+    pub fn build(&self) -> Vector3D {
+        self.vector
+    }
+}
+
 impl Vector3D {
     pub fn create_vector(x: f64, y: f64, z: f64) -> Self {
         Self { x: x, y: y, z:z }
