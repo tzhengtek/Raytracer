@@ -238,8 +238,16 @@ impl Primitive for Sphere {
     }
 
     fn hits(&self, _ray: &mut Ray) -> Option<Point3D> {
-        let _origin = Vector3D::create_vector(_ray.origin.x, _ray.origin.y, _ray.origin.z);
-        let _center = Vector3D::create_vector(self.center?.x, self.center?.y, self.center?.z);
+        let _origin = Vectorbuilder::new()
+                                    .set_x(_ray.origin.x)
+                                    .set_y(_ray.origin.y)
+                                    .set_z(_ray.origin.z)
+                                    .build();
+        let _center =  Vectorbuilder::new()
+                                    .set_x(self.center?.x)
+                                    .set_y(self.center?.y)
+                                    .set_z(self.center?.z)
+                                    .build();
         let _dist = _origin - _center;
         _ray.direction = _ray.direction.normalize();
         let _a = _ray.direction.dot_product(_ray.direction);

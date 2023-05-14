@@ -11,7 +11,7 @@ use std::thread;
 use crate::camera::Camera;
 use crate::display::display_scene;
 use crate::lights::{Lights};
-use crate::math::{self, Vector3D};
+use crate::math::{self, Vector3D, Vectorbuilder};
 use crate::math::Point3D;
 use crate::parameter::Parameters;
 use crate::parser::{Scene, configparser};
@@ -157,7 +157,11 @@ impl Raytracer {
         let object_color = object.get_color();
         let mut tmp_color = self.scene.ambient.intensity * color + self.scene.ambient.intensity * self.scene.ambient.color;
         let light_origin = light.get_light_origin().unwrap();
-        let hitpoint_to_light = Vector3D::create_vector(light_origin.x - hitpoint.x, light_origin.y - hitpoint.y, light_origin.z - hitpoint.z);
+        let hitpoint_to_light = Vectorbuilder::new()
+                                        .set_x(light_origin.x - hitpoint.x)
+                                        .set_y(light_origin.y - hitpoint.y)
+                                        .set_z(light_origin.z - hitpoint.z)
+                                        .build();
         let normalized_hitpoint_to_light = hitpoint_to_light.normalize();
         let light_diffuse = light.get_light_diffuse();
         let light_specular = light.get_light_specular().unwrap();
@@ -167,11 +171,11 @@ impl Raytracer {
         let mut specular = 0.0;
         if lambertian > 0.0 {
             let reflect = normalized_hitpoint_to_light.reflect(normalized_normal);
-            let hitpoint_to_cam = Vector3D {
-                x: self.cam.origin.x - hitpoint.x,
-                y: self.cam.origin.y - hitpoint.y,
-                z: self.cam.origin.z - hitpoint.z,
-            };
+            let hitpoint_to_cam = Vectorbuilder::new()
+                                        .set_x(self.cam.origin.x - hitpoint.x)
+                                        .set_y(self.cam.origin.y - hitpoint.y)
+                                        .set_z(self.cam.origin.z - hitpoint.z)
+                                        .build();
             let specular_angle = f64::max(reflect.normalize().dot_product(hitpoint_to_cam.normalize()), 0.0);
             specular = f64::powf(specular_angle, object.get_shininess());
         }
